@@ -179,6 +179,8 @@
   .prow .ctl{flex:0 1 52%;min-width:150px;margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
   .prow .ctl input[type=number]{max-width:150px;text-align:right}
   .prow .ctl select{max-width:210px}
+  .prow .ctl input[type=range]{flex:1 1 64px;min-width:58px;min-height:40px;accent-color:#17b8c4;padding:4px 0}
+  .prow .ctl input.frameOffNum{flex:none;width:72px}
   /* tab cu tipul elementului, ca în GnaCAD */
   #propsTabs{display:flex;gap:4px;margin:12px 0 4px;border-bottom:1px solid var(--sep)}
   #propsTabs button{border:none;background:transparent;border-radius:8px 8px 0 0;
@@ -811,7 +813,7 @@ try{
     <p><b>Cerc:</b> atinge <b>Cerc ▸</b> în Desenare și alege cum se determină: <b>Centru, rază</b> (centru + punct pe cerc sau rază tastată), <b>Centru, diametru</b> (centru + diametru tastat sau punct la distanța diametrului), <b>2 puncte</b> (capetele diametrului), <b>3 puncte</b> (trei puncte de pe cerc; dacă sunt coliniare nu se creează nimic și rămâi pe unealtă) sau <b>Tangentă, tangentă, rază</b> (atingi două obiecte — linie, cerc sau arc — apoi scrii raza; cercul ales e cel cu punctele de tangență cel mai aproape de unde ai atins, iar dacă raza nu are soluție ți se spune și poți scrie alta).</p>
     <p><b>Arc:</b> atinge <b>Arc ▸</b> în Desenare și alege cum se determină: <b>3 puncte</b> (start, un punct de pe arc, final; coliniare = nu se creează nimic), <b>Centru, start, unghi</b> (deschiderea tastată, ex. 90°), <b>Centru, start, lungime arc</b> (lungimea tastată în mm; sensul îl dă partea în care e degetul față de start) sau <b>Start, capăt, rază</b> (capetele, apoi raza tastată — negativă pentru arc mare, peste 180° — cu partea de umflare spre deget, sau atinge un punct de pe arc). În Proprietăți, arcul arată <b>deschiderea</b> și <b>lungimea arcului</b>, ambele editabile: lungimea nouă păstrează centrul, raza și startul.</p>
     <p><b>Măsoară</b> (butonul cu rigla, ca în DWG FastView): rândul de unelte apare deasupra barei de jos doar cât alegi: cum ai ales unealta, rândul se retrage și rămâne doar panoul compact cu rezultatul; butonul de jos arată unealta activă (ex. „Distanță”) și, atins din nou, redeschide rândul pentru altă unealtă, Scară, Rezultate, Precizie sau Ieși — <b>Distanță</b> (două puncte, cu ΔX/ΔY/ΔZ și unghi, live), <b>Continuu</b> (lanț de puncte, fiecare segment + total), <b>Arie</b> (atingi în interiorul unui contur închis sau colțurile unui poligon), <b>Fațadă</b> (aria fațadei unui volum sau profil închis, lungime × înălțime la perete), <b>Punct ID</b> (coordonatele X/Y/Z ale punctului atins, exacte la vârf cu snap), <b>Lungime arc</b> (arc sau cerc: lungime, rază, deschidere), <b>Entitate</b> (măsurile elementului atins; la volum: volum, gabarit, bază/înălțime) și <b>Unghi</b> (vârf + două puncte, sau două linii). Punctele se pun ca la desenare: tap cu snap, apăsare lungă sau tragere pentru fereastra de mărire din colț, iar axa lipsă a planului se poate tasta. <b>Scară</b> (1:1 implicit; 1:50 înmulțește rezultatele cu 50, ariile cu 50²) și <b>Precizie</b> (0 / 0,0 / 0,00) se aleg din același rând. Pe desen se vede <b>doar măsurătoarea curentă</b>, punctată — e temporară: dispare de la sine când începi altă măsurătoare, când ieși din Măsoară sau treci la desenare/selecție, ori cu butonul <b>Șterge</b> din panou. Valorile rămân în lista <b>Rezultate</b> (cu număr) pentru sesiune; atingi un rezultat acolo și ți-l arată din nou temporar pe desen, iar de acolo îl poți șterge definitiv. Singura cale să rămână pe desen e <b>Păstrează ca cotă</b> (la o distanță): devine cotă reală, se salvează și se exportă ca orice cotă. Ultima variantă folosită, scara și precizia rămân memorate pentru data viitoare. Merge pe toate fețele cubului și în vederea 3D (atingi colțuri/vârfuri pentru puncte, un volum pentru Entitate/Fațadă). Ieși cu <b>Ieși</b> din rândul redeschis sau alegând alt instrument.</p>
-    <p><b>3D — cubul de navigare</b> (ca la Tinkercad/FreeCAD) stă retractat în butonul mic din dreapta-sus, care arată modul curent — <b>2D Sus</b>, <b>2D Față</b> etc. sau <b>3D</b>. Atinge-l și apare cubul complet; cum ai ales fața sau modul, cubul se retrage singur. Atinge o <b>față a cubului</b> și lucrezi 2D pe planul ei — <b>Sus</b> = planul XY (ca până acum), <b>Față/Spate</b> = elevația XZ, <b>Stânga/Dreapta</b> = elevația YZ, <b>Jos</b> = vederea de dedesubt. Fețele ascunse se aleg din butonul <b>Plan ▾</b> din cub. Toate uneltele 2D merg pe planul activ, cu snap, fereastra de mărire și valori tastate. Liniile continue sunt geometrie pe planul curent; volumele din celelalte planuri se văd ca <b>proiecții punctate turcoaz — și ele se pot atinge și edita</b>: atinge proiecția ca să selectezi volumul, trage pătrățelul turcoaz de pe muchia de sus ca să schimbi <b>înălțimea</b> (sau scrie valoarea cu ✓/✕), pe cel de jos pentru <b>bază</b>, cercul din centru mută volumul în vedere. <b>Dublu-tap</b> pe proiecție (sau butonul <b>Profil ▸</b>) te duce pe planul unde a fost desenat conturul, cu grip-urile lui; modificarea profilului actualizează volumul peste tot. Butonul <b>Pe față</b> setează planul de lucru pe fața vizibilă a volumului (offset = poziția feței, editabil atingând eticheta planului din cubul deschis): contururile noi stau exact pe față și la extrudare cresc spre exterior; butonul mic arată „· față”, iar ieșirea e <b>✕ față</b> din cubul deschis. Butonul <b>3D</b> din cub arată volumele în perspectivă izometrică: tragi pentru orbit, ciupești pentru zoom, două degete pentru panoramare, atingi un volum ca să-l selectezi. Sub butonul <b>3D</b> alegi <b>modul de afișare</b> (rămâne memorat): <b>Solid</b> (implicit, realistic — fețe umbrite și doar muchiile adevărate, fără diagonale de triangulație pe fețele plane), <b>Mesh</b> (fețe umbrite cu toate muchiile triunghiurilor, pentru inspecție) sau <b>Wireframe</b> (doar muchii, fără umplere). Același comutator e și în meniul ⋮ → Vedere. Lângă moduri e și butonul <b>Grilă</b>: grila de sol din 3D urmează setarea <b>Grilă</b> (meniul ⋮ → Vedere) — oprită acolo, nu mai apare nici în 3D, cu tot cu axe; alegerea rămâne memorată. <b>Interior 3D:</b> în vederea 3D, butonul <b>Intră în cameră</b> (sau ⋮ → Vedere) te pune înăuntru — atinge o cameră/podeaua etajului activ și ești la înălțimea ochilor, 1600 peste pardoseală, în perspectivă, cu culorile de interior ale pereților. <b>Tragi</b> ca să te uiți în jur (scena urmează degetul), te miști cu <b>joystickul</b> din stânga-jos (înainte/înapoi/lateral) sau cu WASD/săgețile. <b>Zoomul interior</b> e nivelul FOV, reglabil între <b>35°</b> (zoomat, ~2,2×) și <b>100°</b> (vedere largă, ~0,6×), implicit 70° = 1,0×: <b>ciupești cu două degete</b> (depărtare = zoom înăuntru), rotița, butoanele <b>−/+</b> și sliderul din dreapta-jos (nivelul se vede ca × și grade, atingerea lui îl resetează la 70°; tastele +/−/0 la fel) — nivelul rămâne memorat și nu schimbă zoomul din orbit; nu poți ieși prin pereții exteriori, dar treci prin uși între camere. Placa/acoperișul și etajele de deasupra sunt ascunse cât ești înăuntru, ca plafonul să nu blocheze vederea — butonul <b>Plafon ascuns/vizibil</b> le comută. <b>✕ Ieși din cameră</b> (sau Esc) te întoarce la orbit, de unde ai plecat.</p>
+    <p><b>3D — cubul de navigare</b> (ca la Tinkercad/FreeCAD) stă retractat în butonul mic din dreapta-sus, care arată modul curent — <b>2D Sus</b>, <b>2D Față</b> etc. sau <b>3D</b>. Atinge-l și apare cubul complet; cum ai ales fața sau modul, cubul se retrage singur. Atinge o <b>față a cubului</b> și lucrezi 2D pe planul ei — <b>Sus</b> = planul XY (ca până acum), <b>Față/Spate</b> = elevația XZ, <b>Stânga/Dreapta</b> = elevația YZ, <b>Jos</b> = vederea de dedesubt. Fețele ascunse se aleg din butonul <b>Plan ▾</b> din cub. Toate uneltele 2D merg pe planul activ, cu snap, fereastra de mărire și valori tastate. Liniile continue sunt geometrie pe planul curent; volumele din celelalte planuri se văd ca <b>proiecții punctate turcoaz — și ele se pot atinge și edita</b>: atinge proiecția ca să selectezi volumul, trage pătrățelul turcoaz de pe muchia de sus ca să schimbi <b>înălțimea</b> (sau scrie valoarea cu ✓/✕), pe cel de jos pentru <b>bază</b>, cercul din centru mută volumul în vedere. <b>Dublu-tap</b> pe proiecție (sau butonul <b>Profil ▸</b>) te duce pe planul unde a fost desenat conturul, cu grip-urile lui; modificarea profilului actualizează volumul peste tot. <b>Ușile și ferestrele se editează direct în elevație</b> (Față/Spate/Stânga/Dreapta), când peretele lor e paralel cu vederea: deschiderea se vede ca dreptunghi adevărat pe fațadă (cea de pe peretele din spate, palidă punctată), o selectezi și tragi de <b>centru</b> de-a lungul peretelui și pe verticală (parapetul ferestrei; ușa alunecă doar pe perete, baza rămâne la pardoseală), de <b>montanți</b> pentru lățime, de <b>«h»</b> pentru înălțime și de <b>«parapet»</b> pentru parapet cu buiandrugul fix — cu snap, citirea distanțelor de la capetele peretelui și valori tastate cu ✓/✕, ca în plan; Mută în elevație face același lucru, iar dublu-tap te duce în planul de sus. Butonul <b>Pe față</b> setează planul de lucru pe fața vizibilă a volumului (offset = poziția feței, editabil atingând eticheta planului din cubul deschis): contururile noi stau exact pe față și la extrudare cresc spre exterior; butonul mic arată „· față”, iar ieșirea e <b>✕ față</b> din cubul deschis. Butonul <b>3D</b> din cub arată volumele în perspectivă izometrică: tragi pentru orbit, ciupești pentru zoom, două degete pentru panoramare, atingi un volum ca să-l selectezi. Sub butonul <b>3D</b> alegi <b>modul de afișare</b> (rămâne memorat): <b>Solid</b> (implicit, realistic — fețe umbrite și doar muchiile adevărate, fără diagonale de triangulație pe fețele plane), <b>Mesh</b> (fețe umbrite cu toate muchiile triunghiurilor, pentru inspecție) sau <b>Wireframe</b> (doar muchii, fără umplere). Același comutator e și în meniul ⋮ → Vedere. Lângă moduri e și butonul <b>Grilă</b>: grila de sol din 3D urmează setarea <b>Grilă</b> (meniul ⋮ → Vedere) — oprită acolo, nu mai apare nici în 3D, cu tot cu axe; alegerea rămâne memorată. <b>Interior 3D:</b> în vederea 3D, butonul <b>Intră în cameră</b> (sau ⋮ → Vedere) te pune înăuntru — atinge o cameră/podeaua etajului activ și ești la înălțimea ochilor, 1600 peste pardoseală, în perspectivă, cu culorile de interior ale pereților. <b>Tragi</b> ca să te uiți în jur (scena urmează degetul), te miști cu <b>joystickul</b> din stânga-jos (înainte/înapoi/lateral) sau cu WASD/săgețile. <b>Zoomul interior</b> e nivelul FOV, reglabil între <b>35°</b> (zoomat, ~2,2×) și <b>100°</b> (vedere largă, ~0,6×), implicit 70° = 1,0×: <b>ciupești cu două degete</b> (depărtare = zoom înăuntru), rotița, butoanele <b>−/+</b> și sliderul din dreapta-jos (nivelul se vede ca × și grade, atingerea lui îl resetează la 70°; tastele +/−/0 la fel) — nivelul rămâne memorat și nu schimbă zoomul din orbit; nu poți ieși prin pereții exteriori, dar treci prin uși între camere. Placa/acoperișul și etajele de deasupra sunt ascunse cât ești înăuntru, ca plafonul să nu blocheze vederea — butonul <b>Plafon ascuns/vizibil</b> le comută. <b>✕ Ieși din cameră</b> (sau Esc) te întoarce la orbit, de unde ai plecat.</p>
     <p><b>Axa lipsă (offsetul planului):</b> desenăm 3D pe un plan 2D, deci axa perpendiculară pe plan nu se poate atinge — se tastează. Editorul știe care lipsește și îți dă câmpul ei turcoaz în bara de jos, lângă Lungime/Unghi: pe <b>XZ</b> (Față/Spate) ai <b>Y =</b>, pe <b>YZ</b> (Stânga/Dreapta) ai <b>X =</b>, pe <b>XY</b> (Sus/Jos) ai <b>Z =</b>. Câmpul e acolo la toate uneltele de desenare, încă dinainte de primul punct: scrii valoarea, <b>✓</b> confirmă offsetul (previzualizarea și coordonatele îl arată live), <b>✕</b> revine la cel dinainte, apoi desenezi — toate punctele elementului primesc coordonata aceea. Ultimul offset folosit rămâne implicit pe planul acela, ca să desenezi mai multe elemente la Y=600 fără să retastezi. Snap-ul pe un element sau pe proiecția punctată a unui volum îți oferă coordonata lui pe axa lipsă (câmpul sare la ea), decât dacă ai confirmat explicit alt offset; hașura ia offsetul conturului atins. Elementele neextrudate stau pe planul lor la offsetul acela și se văd în vederea 3D; în Proprietăți îl schimbi oricând din rândul axei lipsă (ex. Start Y) sau din Bază.</p>
     <p><b>Extrudare:</b> selectează un contur închis (dreptunghi, cerc, polilinie închisă, elipsă, spline închisă) și apasă <b>Extrudează</b> în bara de selecție (sau <b>⋮ → Selecție → Extrudează selecția…</b>, în modul CAD): scrii <b>Înălțimea</b> în mm și <b>Baza</b> (coordonata planului pe axa lipsă — pe Sus e Z-ul profilului; pornește de la offsetul la care ai desenat conturul), apoi <b>✓</b>. Din planul Sus volumul crește în sus (+Z), din Față crește spre spate (+Y), din Dreapta spre stânga (−X) etc. — adică spre interiorul cubului; înălțime negativă extrudează în sens opus, înălțime 0 desființează volumul. Înălțimea și baza se pot schimba oricând din <b>Proprietăți → Volum 3D</b>, inclusiv cu volumul selectat în vederea 3D. <b>Profil deschis (linie, arc, polilinie deschisă, spline deschisă):</b> are proprietatea <b>Grosime (thickness)</b> în același loc — implicit <b>1</b>, linie obișnuită, fără extrudare; o mărești peste 1 (ex. 10) și profilul devine extrudabil ca <b>perete subțire</b> centrat pe linie (la arc, sector inelar R±grosime/2). Grosimea se editează doar din Proprietăți, dialogul de extrudare cere doar înălțimea și baza; în plan banda peretelui se vede conturată turcoaz. Exportul <b>STL</b> (meniul ⋮ → Partajare &amp; export) scoate toate volumele, în mm, cu nume numerotat; DXF-ul exportă coordonatele reale 3D (o linie pe XZ la Y=600 iese cu Y=600; un cerc pe Sus la Z=450, cu centrul la Z=450), iar proiectul JSON păstrează planurile, offseturile și volumele. Deocamdată nu există operații booleene (tăieri/uniri între volume) și nici racordări — volumele se suprapun pur și simplu.</p>
     <p><b>Cameră</b> (butonul din bara de jos, în modul Cameră): două feluri — <b>Dreptunghi/pătrat</b> (scrii lungimea × lățimea pe axul pereților, confirmi cu <b>✓</b> și atingi locul camerei) sau <b>Free-form</b> (desenezi conturul punct cu punct, ca o polilinie: snap pe pereții existenți, ortho, lungime + unghi tastate, fereastra de mărire; atingi primul punct sau <b>Închide camera</b> și bucla devine cameră cu pereți pe contur, arie calculată, uși/ferestre și perete comun ca la dreptunghi; colțurile se mută din grip-uri). În ambele: grosimea peretelui (150 exterior / 100 interior sau alta), înălțimea pereților (implicit 2600) și placa de pardoseală. <b>Placa</b> are dimensiunile <b>exterioare</b> ale camerei — muchia ei e la fața exterioară a peretelui, nu retrasă la interior — cu <b>grosime</b> și <b>offset</b> editabile (la creare și din Proprietăți): implicit fața de sus a plăcii e la cota etajului și placa coboară 150 sub ea, iar pereții coboară prin zona plăcii, deci înălțimea exterioară a peretelui e înălțime + grosime placă și fațada rămâne continuă între etaje, fără bandă retrasă. Offsetul mută fața de sus a plăcii față de cotă (pardoseală ridicată sau placă mai jos). Formele vechi L/U/T din proiecte mai vechi se încarcă normal, dar nu se mai creează. Pereții sunt semantici: camera arată live <b>aria utilă în m²</b> și perimetrul, iar din <b>Proprietăți</b> schimbi lungimea/lățimea/grosimea/înălțimea și camera se redimensionează cu tot cu uși și ferestre, care rămân pe pereții lor. Atinge un <b>segment de perete</b> ca să-l selectezi singur (se aprinde turcoaz) și îi poți scrie lungimea în Proprietăți; acolo ai și lista tuturor pereților. Camera se mută cu Mută, se rotește din grip-ul de colț sau din Proprietăți, iar în vederea <b>3D</b> pereții se ridică la înălțimea lor, cu deschiderile tăiate. <b>Perete comun:</b> când pui o cameră lângă alta (sau o muți lângă ea), peretele se lipește de al vecinei — vezi evidențierea turcoaz „perete comun” — și rămâne <b>un singur perete</b> între camere, nu doi suprapuși: ușa pusă înainte pe camera veche rămâne deschisă spre cea nouă, iar o ușă pusă din orice parte taie prin ambele. La fel la suprapunere parțială: porțiunea comună e un singur perete, restul rămâne perete normal. Muți camera departe și pereții se separă curat, fiecare cu deschiderile puse pe el. Grosimea comună e numărată o singură dată între camere, deci ariile utile rămân corecte. <b>Culori de fețe:</b> camera, peretele liber și obiectele au în Proprietăți <b>Culoare interior</b> și <b>Culoare exterior</b> (presetări de vopsea + picker, Implicit = aspectul de până acum), aplicate în 3D Solid — interiorul pereților o culoare, fațada alta; la peretele comun fața spre vecin ia culoarea interiorului vecinului, iar un segment de perete selectat poate avea override propriu. La obiecte, exteriorul e corpul principal, interiorul părțile de detaliu.</p>
@@ -819,7 +821,7 @@ try{
     <p><b>Auto-măsură</b> (butonul din bara de sus, în ambele moduri; și în meniul ⋮ și în Setări): cote automate pe pereți, ca în Floor Plan Creator. Pe fiecare perete apare un lanț turcoaz <b>în afara desenului</b>, la <b>75% din înălțimea textului de cotă</b> de fața exterioară a peretelui (≈82,5 mm la textul implicit de 110), fără linii de capăt, doar cu tick-uri la granițe și valorile în afara liniei: de la colț la marginea ușii/ferestrei, lățimea deschiderii (în cerneală), între deschideri și până la capătul peretelui — de exemplu perete de 4000 cu ușă de 900 cu marginea la 1000 de colț arată <b>1000 · 900 · 2100</b>, adică cât rămâne stânga și dreapta. Peretele comun are un singur lanț, dincolo de cele două camere, pe partea cu mai mult loc; lanțul care ar cădea peste o cameră vecină sau peste o cotă paralelă trece pe rândul următor, mai exterior. O cotă interioară specială se pune manual. Peretele fără deschideri arată lungimea totală; camera arată aria utilă și dimensiunile interioare în interior (la zoom mic rămâne doar aria). La <b>fiecare pornire</b> valorile se recalculează de la zero din geometria curentă, iar cât e pornită se actualizează live: tragi ușa de-a lungul peretelui, redimensionezi camera sau schimbi lungimea peretelui și segmentele urmează; chiar și cât plasezi o ușă nouă vezi stânga/dreapta înainte s-o așezi. Granițele lanțului sunt mereu tick-uri; mărimea lor urmează setarea capetelor de cotă. Decalajele cotelor sunt <b>procente din înălțimea textului de cotă</b>, ca em-ul din CSS (1em = textul implicit, 110 mm): golul liniei de capăt <b>15%</b> (≈16,5) de punctul măsurat, linia cotei manuale noi <b>45%</b> (≈49,5) de element, lanțul auto <b>75%</b> (≈82,5) de fața peretelui, rândurile paralele la 165% unul de altul. Le schimbi în <b>Setări</b> sau în <b>⋮ → Format</b> (înălțimea textului și cele trei procente, memorate, cu redesenare live; distanța manuală se aplică cotelor noi, cele existente se trag din grip), iar dacă schimbi înălțimea textului, toate decalajele scalează proporțional, la orice zoom și la tipărire — rămân doar minime de lizibilitate pe ecran/hârtie. La zoom îndepărtat linia cotei manuale păstrează un minim pe ecran (procentul manual dintr-un em de ecran de 32 px, ≈14 px la implicitul de 45%), ca primul rând să stea vizibil liber de perete și la vederea de ansamblu de pe telefon, fără să miște lanțurile auto; geometria salvată rămâne cea trasă din grip, iar la zoom apropiat câștigă procentul din em, în mm. Atingerea aproape de element alege doar partea cotei manuale; atingerea departe pune rândul unde atingi, cu valoarea în afara liniei. Etichetele sunt doar afișare, nu cote reale în desen: oprești comutatorul și dispar; la tipărire/PDF apar doar cât e pornit (rândul „Auto-măsură pe pagină” din dialogul de tipărire), iar în DXF nu se exportă. Starea pornit/oprit rămâne memorată.</p>
     <p><b>Explode</b> (bara de selecție, lângă Extrudează; <b>⋮ → Selecție</b>; sau Proprietăți — cu o cameră/perete/obiect/bloc selectat): descompune elementul semantic în geometrie simplă — fețele pereților ca linii (deschiderile rămân goluri cu glafuri), ușa ca foaie + arc, fereastra ca toc, obiectul ca contur, blocul în elementele lui. În modul <b>CAD</b> se face direct; în modul <b>Cameră</b> apare avertismentul „Trecem la CAD mode, renunți la easy mode” și explode-ul se face doar după confirmare, odată cu trecerea în CAD. Un singur <b>Undo</b> aduce camera/obiectul înapoi, cu tot cu uși și ferestre.</p>
     <p><b>Perete liber</b> (butonul <b>Perete</b> din bara de jos, în modul Cameră): dai cu pixul, apare perete. Atingi punctele ca la polilinie (snap, ortho, lungime + unghi tastate cu ✓/✕, fereastra de mărire), fiecare segment devine un perete cu <b>grosime</b> (implicit 150) și <b>înălțime</b> (implicit 2600) — înainte de primul punct le tastezi în bara de jos, după le schimbi din Proprietăți (segmentul ales sau toate cele selectate). Colțurile se îmbină mitrat, capetele libere au capac. Capetele segmentelor se <b>lipesc de pereții existenți</b> — de fețe, axe, colțuri și intersecții, ale camerelor sau ale pereților liberi (marker romb pe față, triunghi pe axă, X la intersecție) — iar joncțiunea T se îmbină curat, fără gol sau suprapunere: fața gazdei se întrerupe între fețele peretelui care intră. <b>Încheie</b>, atinge primul punct sau atinge peretele de start ca să închizi bucla: spațiul închis își arată singur <b>aria utilă</b> (și cu despărțitor în T, fiecare parte). Segmentele se selectează individual: grip-urile de capăt mișcă îmbinarea cu tot cu segmentele vecine, grip-ul din mijloc mută segmentul (cu lipire ca perete comun lângă alt perete), lungimea/grosimea/înălțimea se scriu în Proprietăți, ștergerea unui segment șterge și deschiderile lui. Ușile și ferestrele din Bibliotecă se pun pe peretele liber ca pe cel al camerei și taie deschiderea în 2D și 3D; un segment coincident cu peretele unei camere sau cu alt perete liber devine <b>perete comun</b> — un singur perete, ușa nu se umple. În 3D pereții liberi se ridică la înălțimea lor, STL-ul îi include, DXF-ul exportă contururile, JSON-ul păstrează tipul și parametrii.</p>
-    <p><b>Bibliotecă</b> (butonul din bara de jos): 161 de obiecte parametrice pe categorii și subcategorii, cu căutare și filtre — <b>Structură</b> (scări drepte/în L/în U/elicoidale, rampe, lift, scară rulantă, stâlpi pătrați/rotunzi/I-H, grinzi, perete cortină, șemineu, coș de fum, <b>balustradă, gard, poartă</b> și <b>acoperișuri</b> — terasă, o apă, două ape, patru ape, cu pantă și streașină editabile, puse peste amprenta camerei, la partea superioară a nivelului (cota pereților); acoperișul înclinat pus pe ultimul etaj creează singur nivelul <b>Mansardă</b> deasupra și se așază la partea superioară a mansardei — acoperișul înseamnă și etaj, clonezi camerele în sus și desenezi mansarda sub el), <b>Uși &amp; ferestre</b> (uși simple/duble/glisante/batante/pliabile/de garaj/industriale/rezistente la foc; ferestre simple/duble/triple/culisante/basculante/de mansardă/vitrine/luminatoare), <b>General</b> (oameni, scaun rulant, covor), <b>Living</b>, <b>Dormitor</b>, <b>Bucătărie</b>, <b>Baie</b>, <b>Birou</b> (mobilier complet, sanitare și electrocasnice), <b>Exterior</b> (copaci, vehicule, mobilier urban, <b>balcon, logie, terasă, copertină, pergolă</b> — balconul/logia/terasa au placă cu grosime editabilă și balustradă bare/sticlă/panou plin, se pun lângă peretele exterior, cu spatele la perete), <b>Electrice</b> (iluminat, prize/întrerupătoare/tablou, HVAC: calorifere, AC, ventilație), <b>Incendiu</b>, <b>Adnotări</b> (nord, cote de nivel, secțiuni, axe, etichete, cartuș) și <b>Utilizator</b> (blocurile tale). Fiecare are gabarit L×A×H editabil, cotă de bază Z (montaj pe perete/suspendat), simbol 2D recunoscut și volum 3D. Scările în L și în U au <b>podest de odihnă cu adâncime și înălțime editabile</b> (la plasare și din Proprietăți; înălțimea se așază pe contratreapta cea mai apropiată și împarte treptele înainte/după podest), iar cea <b>elicoidală e spirală, nu cerc</b>: arc cu unghi total editabil — 360° tur complet, poate depăși (540°, 720°…) — și rază editabilă, treptele urcând continuu pe înălțime. <b>Editare vizuală la scări</b> (scara selectată, în plan): grip-ul <b>«început»</b> al elicoidalei rotește intrarea în jurul stâlpului, grip-ul <b>«sfârșit»</b> lungește/scurtează arcul live (snap 15°, trece de 360°, unghiul se vede cât tragi și rămâne sincron cu Proprietăți); la scările L/U, grip-ul <b>«podest»</b> de pe fața podestului schimbă adâncimea lui, iar grip-ul <b>«+înălțime»</b> din podest, tras înainte/înapoi, îl mută mai sus/mai jos câte o contratreaptă. Toate scările (dreaptă/L/U/elicoidală, rampă, rulantă) se rotesc cu <b>↻ Rotește 90°</b>, <b>∠ Unghi</b> sau grip-ul rotund «rotește» de lângă ele. Oamenii (în picioare, așezat, în mers, copil, scaun rulant) au siluetă umană în plan și volum umanoid în 3D. Alegi obiectul (biblioteca se retrage), scrii dimensiunile cu <b>✓</b>/<b>✕</b>, apoi atingi locul: ușile și ferestrele se așază pe peretele atins — al unei camere sau liber; pe peretele comun taie prin ambele — și <b>taie deschiderea</b> în 2D și 3D; obiectele de perete (prize, calorifere, AC, oglinzi) se agață de fața peretelui lângă care atingi, orientate de-a lungul lui, la cota de montaj Z; cele mici (prize, întrerupătoare, senzori) au marcaj turcoaz cu etichetă la zoom îndepărtat, ca să se vadă. Restul se plasează oriunde, cu snap. <b>Rotire:</b> cu elementul selectat, <b>↻ 90°</b> în bara de selecție, <b>∠ Unghi</b> pentru unghi tastat cu ✓/✕, sau grip-ul rotund tras liber (snap la 15°) — merge la obiecte, blocuri, camere, pereți liberi și elemente CAD. La <b>ușă</b>, tragi de <b>arcul turcoaz</b>: spre celălalt capăt schimbi balamaua stânga/dreapta, prin perete schimbi deschiderea înăuntru/afară, cu foaia și arcul redesenate live. Tipul ușii/ferestrei se schimbă și după plasare, din Proprietăți. Totul rămâne parametric în proiectul JSON; DXF-ul exportă simbolurile 2D, STL-ul include pereții cu deschideri și volumele obiectelor.</p>
+    <p><b>Bibliotecă</b> (butonul din bara de jos): 161 de obiecte parametrice pe categorii și subcategorii, cu căutare și filtre — <b>Structură</b> (scări drepte/în L/în U/elicoidale, rampe, lift, scară rulantă, stâlpi pătrați/rotunzi/I-H, grinzi, perete cortină, șemineu, coș de fum, <b>balustradă, gard, poartă</b> și <b>acoperișuri</b> — terasă, o apă, două ape, patru ape, cu pantă și streașină editabile, puse peste amprenta camerei, la partea superioară a nivelului (cota pereților); acoperișul înclinat pus pe ultimul etaj creează singur nivelul <b>Mansardă</b> deasupra și se așază la partea superioară a mansardei — acoperișul înseamnă și etaj, clonezi camerele în sus și desenezi mansarda sub el), <b>Uși &amp; ferestre</b> (uși simple/duble/glisante/batante/pliabile/de garaj/industriale/rezistente la foc; ferestre simple/duble/triple/culisante/basculante/de mansardă/vitrine/luminatoare), <b>General</b> (oameni, scaun rulant, covor), <b>Living</b>, <b>Dormitor</b>, <b>Bucătărie</b>, <b>Baie</b>, <b>Birou</b> (mobilier complet, sanitare și electrocasnice), <b>Exterior</b> (copaci, vehicule, mobilier urban, <b>balcon, logie, terasă, copertină, pergolă</b> — balconul/logia/terasa au placă cu grosime editabilă și balustradă bare/sticlă/panou plin, se pun lângă peretele exterior, cu spatele la perete), <b>Electrice</b> (iluminat, prize/întrerupătoare/tablou, HVAC: calorifere, AC, ventilație), <b>Incendiu</b>, <b>Adnotări</b> (nord, cote de nivel, secțiuni, axe, etichete, cartuș) și <b>Utilizator</b> (blocurile tale). Fiecare are gabarit L×A×H editabil, cotă de bază Z (montaj pe perete/suspendat), simbol 2D recunoscut și volum 3D. Scările în L și în U au <b>podest de odihnă cu adâncime și înălțime editabile</b> (la plasare și din Proprietăți; înălțimea se așază pe contratreapta cea mai apropiată și împarte treptele înainte/după podest), iar cea <b>elicoidală e spirală, nu cerc</b>: arc cu unghi total editabil — 360° tur complet, poate depăși (540°, 720°…) — și rază editabilă, treptele urcând continuu pe înălțime. <b>Editare vizuală la scări</b> (scara selectată, în plan): grip-ul <b>«început»</b> al elicoidalei rotește intrarea în jurul stâlpului, grip-ul <b>«sfârșit»</b> lungește/scurtează arcul live (snap 15°, trece de 360°, unghiul se vede cât tragi și rămâne sincron cu Proprietăți); la scările L/U, grip-ul <b>«podest»</b> de pe fața podestului schimbă adâncimea lui, iar grip-ul <b>«+înălțime»</b> din podest, tras înainte/înapoi, îl mută mai sus/mai jos câte o contratreaptă. Toate scările (dreaptă/L/U/elicoidală, rampă, rulantă) se rotesc cu <b>↻ Rotește 90°</b>, <b>∠ Unghi</b> sau grip-ul rotund «rotește» de lângă ele. Oamenii (în picioare, așezat, în mers, copil, scaun rulant) au siluetă umană în plan și volum umanoid în 3D. Alegi obiectul (biblioteca se retrage), scrii dimensiunile cu <b>✓</b>/<b>✕</b>, apoi atingi locul: ușile și ferestrele se așază pe peretele atins — al unei camere sau liber; pe peretele comun taie prin ambele — și <b>taie deschiderea</b> în 2D și 3D; obiectele de perete (prize, calorifere, AC, oglinzi) se agață de fața peretelui lângă care atingi, orientate de-a lungul lui, la cota de montaj Z; cele mici (prize, întrerupătoare, senzori) au marcaj turcoaz cu etichetă la zoom îndepărtat, ca să se vadă. Restul se plasează oriunde, cu snap. <b>Rotire:</b> cu elementul selectat, <b>↻ 90°</b> în bara de selecție, <b>∠ Unghi</b> pentru unghi tastat cu ✓/✕, sau grip-ul rotund tras liber (snap la 15°) — merge la obiecte, blocuri, camere, pereți liberi și elemente CAD. La <b>ușă</b>, tragi de <b>arcul turcoaz</b>: spre celălalt capăt schimbi balamaua stânga/dreapta, prin perete schimbi deschiderea înăuntru/afară, cu foaia și arcul redesenate live. Tipul ușii/ferestrei se schimbă și după plasare, din Proprietăți. <b>Toc și glaf:</b> deschiderea e un <b>gol real</b> tăiat în perete, iar ușa/fereastra e un element mai subțire așezat în gol — tocul are <b>grosimea lui</b> (implicit ușă 80 mm, fereastră 70 mm, editabilă) și tu decizi unde stă în grosimea peretelui: <b>Interior</b> (la fața interioară), <b>Centrat</b>, <b>Exterior</b> (la fața exterioară) sau <b>Offset</b> în mm de la fața interioară, cu slider și valoare scrisă — la plasare din Bibliotecă și oricând după, din Proprietăți → <b>Toc și glaf</b>, unde citești glaful interior/exterior rezultat (perete 250 cu toc 80: Interior = glaf 0/170, Centrat = 85/85, Exterior = 170/0). În plan simbolul arată montanții tocului la adâncimea aleasă, între liniile peretelui; în 3D tocul/foaia/sticla stau la adâncimea aceea, iar glaful e returul peretelui tăiat, vizibil de o parte și de alta a tocului. Ușile noi pornesc cu tocul la interior (garajul/industriala la exterior), ferestrele centrate; deschiderile din proiectele vechi, fără poziție salvată, se citesc centrate, ca până acum. Totul rămâne parametric în proiectul JSON; DXF-ul exportă simbolurile 2D, STL-ul include pereții cu deschideri și volumele obiectelor.</p>
     <p><b>Etaje și plan de tăiere</b> (bara de sub Cameră/CAD): fiecare etaj are <b>cotă de bază</b> și <b>înălțime</b> (Parter ±0, înălțime 2600, placă 150 — deci Etaj 1 la +2750); camerele, pereții, deschiderile și obiectele aparțin etajului pe care le-ai pus, iar elementele noi intră pe etajul activ. <b>+ Etaj</b> adaugă un etaj gol deasupra, <b>⧉ Clonează sus</b> copiază tot etajul activ într-unul nou — cameră peste cameră dintr-o atingere, apoi modifici ce diferă. Atinge numele etajului pentru listă: schimbi etajul activ, redenumești, schimbi cota/înălțimea/placa, clonezi de dedesubt, adaugi subsol, ștergi, muți selecția pe alt etaj (și din bara de selecție, <b>Etaj ▸</b>, sau din Proprietăți → Nivel). În plan vezi <b>doar etajul activ</b> — etajul de dedesubt e ascuns implicit; comutatorul <b>Fantomă etaj inferior</b> din foaia Etaje îl arată <b>punctat și palid</b>, doar camere și pereți, pentru aliniere, și atunci snap-ul prinde pe el (oprit, snap-ul nu prinde pe pereți invizibili; alegerea rămâne memorată), cele de deasupra ascunse; în 3D etajele se stivuiesc, cu comutator <b>Toate etajele / Doar activul</b> lângă Solid/Mesh/Wireframe. <b>Tăiere</b> e cota planului de tăiere față de pardoseala etajului activ: ce taie planul se vede plin, ce e sub tăiere mai palid, ce e deasupra dispare, iar ușa/fereastra apare doar dacă tăierea trece prin ea — <b>Fundație −50</b> fără uși, <b>Uși +50</b>, <b>Plan +1000</b> obișnuit, <b>Acoperiș</b> peste pereți; cota se scrie și numeric sau din slider. Scara pusă pe un etaj se leagă de etajul de deasupra: înălțimea ei se calculează din diferența de cote (o schimbi din Proprietăți → Etaj de sosire), placa etajului de sosire — la dimensiunile exterioare ale camerei, cu grosimea din „Placă deasupra" a etajului de dedesubt — primește <b>gol peste scară</b> în 3D, iar în planul de sus scara se vede cu linie de rupere „↑ din …”. Tipărirea și DXF-ul respectă etajul activ și tăierea; STL-ul și JSON-ul duc toate etajele.</p>
     <p><b>Blocuri proprii:</b> selectează elemente și apasă <b>Bloc</b> în bara de selecție (sau din Bibliotecă) ca să le salvezi ca bloc cu nume; îl inserezi apoi din Bibliotecă, cu scară și rotație, de câte ori vrei. Din Bibliotecă poți și <b>importa un DXF ca bloc</b> — geometria lui devine bloc reutilizabil, fără să înlocuiască desenul curent.</p>
     <p><b>Salvare automată:</b> proiectul se salvează singur în browser la fiecare modificare — vezi „Salvat automat HH:MM” în bara de sub Cameră/CAD — iar refresh-ul sau redeschiderea paginii îl aduce înapoi cum l-ai lăsat: entități, etaje, plan de tăiere, mod Cameră/CAD și vedere. Camera demo apare doar la prima deschidere. <b>⋮ → Proiect nou</b> golește tot, cu confirmare (Undo aduce înapoi în sesiunea curentă). <b>⋮ → Proiect exemplu: Vilă P+1+Mansardă</b> încarcă vila de test (Parter + Etaj 1 + Mansardă, 24 de camere mobilate, culori, scări, acoperiș — 339 de elemente) ca proiect curent, cu confirmare dacă ai deja ceva desenat; <b>⋮ → Descarcă exemplul vilă (JSON)…</b> o descarcă ca fișier, fără să atingă proiectul curent. Salvarea automată e doar în browserul acesta, pe dispozitivul acesta: pentru copie de siguranță sau alt dispozitiv folosește <b>⋮ → Salvează proiect (JSON)…</b></p>
@@ -1548,6 +1550,13 @@ function selectionHint(){
         if(gw) wallTxt=" · peretele "+(selWall.idx+1)+" selectat ("+
           Math.round(gw.len)+" mm)";
       }
+      if(isOpening(e0)&&openingElevGeom(e0))
+        return "Selectat: "+openingElevText(e0)+
+          " — trage centrul de-a lungul peretelui"+
+          (e0.type==="window"?" și pe verticală (parapet)":"")+
+          " · montanții = lățime · «h» = înălțime"+
+          (e0.type==="window"?" · «parapet» = parapet":"")+
+          " · valori tastate cu ✓/✕ · pătrățelul cu 3 linii = proprietăți · dublu-tap = planul de sus";
       return "Selectat: "+semanticSummary(e0)+wallTxt+
         " — pătrățelul cu 3 linii = proprietăți · "+
         (e0.type==="door"?
@@ -1592,10 +1601,11 @@ function sampleDrawing(){
     name:"Cameră",len:4000,wid:3000,wall:150,wallH:2600,floor:true,
     rot:0,layer:"Pereți",base:0,levelId:1});
   entities.push({id:nid(),type:"door",roomId:roomId,wallIdx:0,offset:2050,
-    width:900,height:2100,hinge:-1,swingIn:true,
+    width:900,height:2100,hinge:-1,swingIn:true,frameT:80,framePos:"in",
     layer:"Uși/Ferestre",base:0,levelId:1});
   entities.push({id:nid(),type:"window",roomId:roomId,wallIdx:2,offset:2000,
-    width:1200,sill:900,height:1400,layer:"Uși/Ferestre",base:0,levelId:1});
+    width:1200,sill:900,height:1400,frameT:70,framePos:"center",
+    layer:"Uși/Ferestre",base:0,levelId:1});
   entities.push({id:nid(),type:"object",kind:"wardrobe",
     p:{x:750,y:2580},w:1200,d:600,h:2100,rot:0,layer:"Mobilier",base:0,levelId:1});
   /* cotele demo pe rândul implicit: linia la dimLineOffPct% din em de
@@ -2277,6 +2287,71 @@ function openingEffThick(op,ctx){
     if(iv[1]>en.s0&&iv[0]<en.s1) t=Math.max(t,en.effT);
   });
   return t;
+}
+/* ---------- toc + glaf: deschiderea e un gol real în perete, iar
+   ușa/fereastra e un element mai subțire așezat ÎN gol, nu o structură
+   cât peretele. Modelul, în mm:
+   - frameT: grosimea (adâncimea) tocului — implicit ușă 80, fereastră 70;
+   - framePos: unde stă tocul în grosimea peretelui: "in" = la fața
+     interioară, "center" = centrat, "out" = la fața exterioară,
+     "offset" = la frameOff mm de fața interioară;
+   - frameOff: distanța de la fața interioară a peretelui la fața
+     interioară a tocului = glaful interior. Glaful exterior e ce
+     rămâne: grosime perete − frameOff − frameT.
+   Exemplu: perete 250, toc 80 → Interior: glaf 0/170, Centrat: 85/85,
+   Exterior: 170/0. Proiectele vechi, fără câmpuri, se citesc ca toc
+   implicit CENTRAT — centrul tocului rămâne pe axul peretelui, ca
+   foaia/cadrul de până acum; plasările noi pornesc ușa la interior și
+   fereastra centrat. "Interior" e partea camerei-gazdă (normalIn);
+   la peretele liber e partea stângă a direcției p1→p2. Pe peretele
+   comun contează grosimea efectivă (maximul), iar interiorul e al
+   camerei pe care a fost pusă deschiderea. */
+function openingFrameDefaultT(type){ return type==="window"?70:80; }
+function openingFrameT(op){
+  var t=op&&op.frameT!=null?op.frameT:
+    openingFrameDefaultT(op&&op.type);
+  return Math.max(20,Math.min(600,t||openingFrameDefaultT(op&&op.type)));
+}
+function openingFramePos(op){
+  var p=op&&op.framePos;
+  return (p==="in"||p==="center"||p==="out"||p==="offset")?p:"center";
+}
+function openingFrameGeom(op,ctx){
+  var desc=openingHostDesc(op,ctx);
+  if(!desc) return null;
+  var wallT=openingEffThick(op,ctx);
+  var frameTraw=openingFrameT(op);
+  /* tocul nu iese din perete: mai gros decât peretele = cât peretele */
+  var frameT=Math.min(frameTraw,wallT);
+  var maxOff=Math.max(0,wallT-frameT), pos=openingFramePos(op), off;
+  if(pos==="in") off=0;
+  else if(pos==="out") off=maxOff;
+  else if(pos==="offset")
+    off=Math.max(0,Math.min(maxOff,op.frameOff||0));
+  else off=maxOff/2;
+  /* coordonate semnate de-a lungul normalIn, 0 = axul peretelui,
+     + = spre interior: fața interioară a peretelui e la +wallT/2 */
+  var inSide=wallT/2-off, outSide=inSide-frameT;
+  return {desc:desc,wallT:wallT,frameT:frameT,frameTraw:frameTraw,
+    pos:pos,off:off,maxOff:maxOff,inSide:inSide,outSide:outSide,
+    centerSide:(inSide+outSide)/2,
+    glafIn:off,glafOut:maxOff-off};
+}
+/* punct în coordonatele deschiderii: sRel de-a lungul peretelui față
+   de centrul deschiderii, side semnat spre interior (ca mai sus) */
+function openingPt(og,sRel,side){
+  return descAt(og.desc,og.off+sRel,side||0);
+}
+function openingFramePosLabel(pos){
+  return pos==="in"?"la interior":pos==="out"?"la exterior":
+    pos==="offset"?"offset":"centrat";
+}
+function openingFrameText(op,ctx){
+  var fr=openingFrameGeom(op,ctx);
+  if(!fr) return "";
+  return "toc "+Math.round(fr.frameT)+" · "+
+    openingFramePosLabel(fr.pos)+" · glaf int. "+
+    Math.round(fr.glafIn)+" / ext. "+Math.round(fr.glafOut)+" mm";
 }
 /* aria utilă a camerei: dacă peretele comun e mai gros decât ai ei,
    fața interioară se mută spre interior cu diferența/2 pe porțiunea
@@ -3862,13 +3937,32 @@ function roomSymbol(e,ctx){
     str:fmtM2(roomAreaInner(e,ctx)),h:190,align:"center"});
   return sym;
 }
+/* dreptunghi în coordonatele deschiderii (s de-a lungul peretelui
+   față de centru, side semnat spre interior): montanții tocului */
+function symOpeningRect(sym,og,s0,s1,side0,side1,opts){
+  var pts=[openingPt(og,s0,side0),openingPt(og,s1,side0),
+           openingPt(og,s1,side1),openingPt(og,s0,side1)];
+  for(var i=0;i<4;i++) symSeg(sym,pts[i],pts[(i+1)%4],opts);
+}
 function doorSymbol(e,ctx){
   var sym=emptySym(), og=openingGeom(e,ctx);
   if(!og) return sym;
   var wall=og.wall, variant=e.variant||"single";
+  var fr=openingFrameGeom(e,ctx);
+  if(!fr) return sym;
   var hingeSide=e.hinge==null?-1:e.hinge;
   var swing=(e.swingIn===false?-1:1);
   var openDir={x:wall.normalIn.x*swing,y:wall.normalIn.y*swing};
+  /* tocul în gol: doi montanți de adâncimea frameT, așezați unde spune
+     poziția în perete; între fața peretelui și toc rămâne glaful */
+  var jambW=Math.min(45,Math.max(20,e.width/8));
+  var clearW=Math.max(100,e.width-2*jambW);
+  symOpeningRect(sym,og,-e.width/2,-e.width/2+jambW,fr.outSide,fr.inSide);
+  symOpeningRect(sym,og,e.width/2-jambW,e.width/2,fr.outSide,fr.inSide);
+  /* foaia stă în toc, spre partea spre care se deschide */
+  var leafSide=fr.frameT>=40?
+    (swing>0?fr.inSide-20:fr.outSide+20):fr.centerSide;
+  function hingePt(sign){ return openingPt(og,sign*clearW/2,leafSide); }
   function leaf(hinge,dirSign,width,arc){
     var closedDir={x:wall.dir.x*dirSign,y:wall.dir.y*dirSign};
     var leafEnd={x:hinge.x+openDir.x*width,y:hinge.y+openDir.y*width};
@@ -3886,14 +3980,18 @@ function doorSymbol(e,ctx){
     }
   }
   if(variant==="double"){
-    leaf(og.jamb1,1,e.width/2,true);
-    leaf(og.jamb2,-1,e.width/2,true);
+    leaf(hingePt(-1),1,clearW/2,true);
+    leaf(hingePt(1),-1,clearW/2,true);
+    symSeg(sym,hingePt(-1),hingePt(1),{dash:true});
   }else if(variant==="sliding"){
-    /* foaia culisează pe fața peretelui, săgeată de culisare */
-    var off=openingEffThick(e,ctx)/2+45;
+    /* foaia culisează pe fața peretelui, tocul rămâne în gol */
+    var off=fr.wallT/2+45;
     var a={x:og.jamb1.x+openDir.x*off,y:og.jamb1.y+openDir.y*off};
     var b={x:og.jamb2.x+openDir.x*off,y:og.jamb2.y+openDir.y*off};
     symSeg(sym,a,b);
+    symSeg(sym,
+      {x:og.jamb1.x+openDir.x*(off-36),y:og.jamb1.y+openDir.y*(off-36)},
+      {x:og.jamb2.x+openDir.x*(off-36),y:og.jamb2.y+openDir.y*(off-36)});
     var mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     var tip={x:mid.x+wall.dir.x*hingeSide*260,
              y:mid.y+wall.dir.y*hingeSide*260};
@@ -3903,68 +4001,99 @@ function doorSymbol(e,ctx){
     symSeg(sym,tip,{x:tip.x-wall.dir.x*hingeSide*110-openDir.x*70,
       y:tip.y-wall.dir.y*hingeSide*110-openDir.y*70},{color:TURQ});
   }else if(variant==="folding"){
-    var panels=4, pw=e.width/panels, prev=og.jamb1;
+    var panels=4, pw=clearW/panels;
+    var prev=openingPt(og,-clearW/2,fr.centerSide);
     for(var pi=1;pi<=panels;pi++){
-      var base={x:og.jamb1.x+wall.dir.x*pw*pi,
-                y:og.jamb1.y+wall.dir.y*pw*pi};
-      var pt=pi===panels?og.jamb2:
-        {x:base.x+openDir.x*(pi%2?pw*0.62:-pw*0.1),
-         y:base.y+openDir.y*(pi%2?pw*0.62:-pw*0.1)};
+      var sRel=-clearW/2+pw*pi;
+      var pt=pi===panels?openingPt(og,clearW/2,fr.centerSide):
+        openingPt(og,sRel,fr.centerSide+
+          swing*(pi%2?pw*0.62:-pw*0.1));
       symSeg(sym,prev,pt); prev=pt;
     }
   }else if(variant==="garage"||variant==="industrial"){
+    /* panoul stă în gol, la adâncimea tocului, nu cât peretele */
+    symSeg(sym,openingPt(og,-clearW/2,fr.inSide),
+               openingPt(og,clearW/2,fr.inSide));
+    symSeg(sym,openingPt(og,-clearW/2,fr.outSide),
+               openingPt(og,clearW/2,fr.outSide));
     var slats=Math.max(3,Math.round(e.width/500));
-    for(var gi=0;gi<=slats;gi++){
-      var gp={x:og.jamb1.x+wall.dir.x*e.width*gi/slats,
-              y:og.jamb1.y+wall.dir.y*e.width*gi/slats};
-      symSeg(sym,{x:gp.x+openDir.x*70,y:gp.y+openDir.y*70},
-                 {x:gp.x-openDir.x*70,y:gp.y-openDir.y*70});
+    for(var gi=1;gi<slats;gi++){
+      var gs=-clearW/2+clearW*gi/slats;
+      symSeg(sym,openingPt(og,gs,fr.outSide),openingPt(og,gs,fr.inSide));
     }
-    symSeg(sym,og.jamb1,og.jamb2);
-    sym.texts.push({p:{x:og.center.x+openDir.x*230,
-      y:og.center.y+openDir.y*230},
+    sym.texts.push({p:openingPt(og,0,swing*(fr.wallT/2+230)),
       str:variant==="garage"?"GARAJ":"INDUSTRIALĂ",h:170,align:"center"});
   }else{
-    var hinge=hingeSide<0?og.jamb1:og.jamb2;
-    leaf(hinge,hingeSide<0?1:-1,e.width,true);
+    var hinge=hingePt(hingeSide<0?-1:1);
+    leaf(hinge,hingeSide<0?1:-1,clearW,true);
     if(variant==="swing"){
       var swing2={x:-openDir.x,y:-openDir.y};
-      var leafEnd2={x:hinge.x+swing2.x*e.width,
-                    y:hinge.y+swing2.y*e.width};
+      var leafEnd2={x:hinge.x+swing2.x*clearW,
+                    y:hinge.y+swing2.y*clearW};
       symSeg(sym,hinge,leafEnd2,{dash:true});
     }
     if(variant==="fire")
-      sym.texts.push({p:{x:og.center.x+openDir.x*230,
-        y:og.center.y+openDir.y*230},str:"EI",h:190,align:"center"});
+      sym.texts.push({p:openingPt(og,0,swing*(fr.wallT/2+230)),
+        str:"EI",h:190,align:"center"});
+    /* foaia închisă, punctat, în planul ei din toc */
+    symSeg(sym,hingePt(-1),hingePt(1),{dash:true});
   }
-  symSeg(sym,og.jamb1,og.jamb2,{dash:true});
   return sym;
 }
 function windowSymbol(e,ctx){
   var sym=emptySym(), og=openingGeom(e,ctx);
   if(!og) return sym;
-  var wall=og.wall, t=openingEffThick(e,ctx), variant=e.variant||"single";
+  var wall=og.wall, variant=e.variant||"single";
+  var fr=openingFrameGeom(e,ctx);
+  if(!fr) return sym;
   var dash=(variant==="roof"||variant==="skylight")?{dash:true}:null;
-  [-t/2,-t/6,t/6,t/2].forEach(function(off){
-    symSeg(sym,
-      {x:og.jamb1.x+wall.normalIn.x*off,y:og.jamb1.y+wall.normalIn.y*off},
-      {x:og.jamb2.x+wall.normalIn.x*off,y:og.jamb2.y+wall.normalIn.y*off},
-      dash);
-  });
+  /* cadrul în gol: fețele lui la inSide/outSide, nu fețele peretelui;
+     între ele și fețele peretelui se vede glaful interior/exterior */
+  var jambW=Math.min(55,Math.max(24,e.width/10));
+  var clearW=Math.max(100,e.width-2*jambW);
+  symSeg(sym,openingPt(og,-e.width/2,fr.inSide),
+             openingPt(og,e.width/2,fr.inSide),dash);
+  symSeg(sym,openingPt(og,-e.width/2,fr.outSide),
+             openingPt(og,e.width/2,fr.outSide),dash);
+  symOpeningRect(sym,og,-e.width/2,-e.width/2+jambW,
+    fr.outSide,fr.inSide,dash);
+  symOpeningRect(sym,og,e.width/2-jambW,e.width/2,
+    fr.outSide,fr.inSide,dash);
   var panes=variant==="triple"?3:(variant==="double"||variant==="sliding"||
     variant==="shopfront")?Math.max(2,Math.round(e.width/1100)):1;
-  for(var pi=1;pi<panes;pi++){
-    var pp={x:og.jamb1.x+wall.dir.x*e.width*pi/panes,
-            y:og.jamb1.y+wall.dir.y*e.width*pi/panes};
-    symSeg(sym,{x:pp.x+wall.normalIn.x*t/2,y:pp.y+wall.normalIn.y*t/2},
-               {x:pp.x-wall.normalIn.x*t/2,y:pp.y-wall.normalIn.y*t/2});
+  if(variant==="sliding"){
+    /* două canaturi culisante, decalate în adâncimea cadrului */
+    var sA=fr.centerSide+fr.frameT/4, sB=fr.centerSide-fr.frameT/4;
+    symSeg(sym,openingPt(og,-clearW/2,sA),openingPt(og,0,sA),dash);
+    symSeg(sym,openingPt(og,0,sB),openingPt(og,clearW/2,sB),dash);
+    symOpeningRect(sym,og,-25,25,fr.outSide,fr.inSide,dash);
+  }else{
+    /* sticla, la mijlocul cadrului */
+    [-6,6].forEach(function(ds){
+      symSeg(sym,openingPt(og,-clearW/2,fr.centerSide+ds),
+                 openingPt(og,clearW/2,fr.centerSide+ds),dash);
+    });
+    for(var pi=1;pi<panes;pi++){
+      var ps=-clearW/2+clearW*pi/panes;
+      symOpeningRect(sym,og,ps-25,ps+25,fr.outSide,fr.inSide,dash);
+    }
+  }
+  /* pervaz interior + solbanc exterior: acoperă glaful de jos și ies
+     puțin din fața peretelui, ca în realitate */
+  var sill=e.sill==null?900:e.sill;
+  if(sill>0&&variant!=="roof"&&variant!=="skylight"){
+    [fr.wallT/2+25,-fr.wallT/2-25].forEach(function(side){
+      symSeg(sym,openingPt(og,-e.width/2-60,side),
+                 openingPt(og,e.width/2+60,side));
+      [-e.width/2-60,e.width/2+60].forEach(function(sRel){
+        symSeg(sym,openingPt(og,sRel,side),
+          openingPt(og,sRel,side>0?fr.wallT/2:-fr.wallT/2));
+      });
+    });
   }
   if(variant==="sliding"){
-    var mid=og.center, off2=t/2+90;
-    var a={x:mid.x-wall.dir.x*240+wall.normalIn.x*off2,
-           y:mid.y-wall.dir.y*240+wall.normalIn.y*off2};
-    var b={x:mid.x+wall.dir.x*240+wall.normalIn.x*off2,
-           y:mid.y+wall.dir.y*240+wall.normalIn.y*off2};
+    var off2=fr.wallT/2+90;
+    var a=openingPt(og,-240,off2), b=openingPt(og,240,off2);
     symSeg(sym,a,b,{color:TURQ});
     symSeg(sym,b,{x:b.x-wall.dir.x*100+wall.normalIn.x*60,
       y:b.y-wall.dir.y*100+wall.normalIn.y*60},{color:TURQ});
@@ -3972,17 +4101,14 @@ function windowSymbol(e,ctx){
       y:b.y-wall.dir.y*100-wall.normalIn.y*60},{color:TURQ});
   }
   if(variant==="tilt"){
-    var c1={x:og.jamb1.x+wall.normalIn.x*(t/2+260),
-            y:og.jamb1.y+wall.normalIn.y*(t/2+260)};
-    var c2={x:og.jamb2.x+wall.normalIn.x*(t/2+260),
-            y:og.jamb2.y+wall.normalIn.y*(t/2+260)};
-    symSeg(sym,og.jamb1,c2,{dash:true});
-    symSeg(sym,og.jamb2,c1,{dash:true});
+    var c1=openingPt(og,-clearW/2,fr.wallT/2+260);
+    var c2=openingPt(og,clearW/2,fr.wallT/2+260);
+    symSeg(sym,openingPt(og,-clearW/2,fr.centerSide),c2,{dash:true});
+    symSeg(sym,openingPt(og,clearW/2,fr.centerSide),c1,{dash:true});
     symSeg(sym,c1,c2,{dash:true});
   }
   if(variant==="roof"||variant==="skylight")
-    sym.texts.push({p:{x:og.center.x+wall.normalIn.x*(t/2+230),
-      y:og.center.y+wall.normalIn.y*(t/2+230)},
+    sym.texts.push({p:openingPt(og,0,fr.wallT/2+230),
       str:variant==="roof"?"VELUX":"LUMINATOR",h:160,align:"center"});
   return sym;
 }
@@ -5153,6 +5279,292 @@ function roofFaces(e,base){
   }
   return faces;
 }
+/* cutie în coordonatele deschiderii: s de-a lungul peretelui față de
+   centrul deschiderii, side semnat spre interior, z absolut */
+function openingBoxFaces(og,s0,s1,side0,side1,z0,z1,ent,color,alpha){
+  if(!(s1>s0&&z1>z0)) return [];
+  var pts=[openingPt(og,s0,side0),openingPt(og,s1,side0),
+           openingPt(og,s1,side1),openingPt(og,s0,side1)];
+  return prismFaces(pts,z0,z1,ent,color,alpha);
+}
+/* tocul propriu-zis în gol: montanți laterali + traversă sus (+ jos la
+   fereastră), toate de adâncimea frameT, la poziția aleasă în perete.
+   Glaful nu e o piesă adăugată: e returul peretelui tăiat (capetele
+   bucăților de perete + intradosul buiandrugului + fața parapetului),
+   vizibil interior/exterior cât nu-l acoperă tocul. */
+function openingFrameFaces(e,og,fr,z0,z1,jambW,color,headH,sillH){
+  var faces=[], w=e.width, clearW=Math.max(100,w-2*jambW);
+  faces=faces.concat(openingBoxFaces(og,-w/2,-w/2+jambW,
+    fr.outSide,fr.inSide,z0,z1,e,color));
+  faces=faces.concat(openingBoxFaces(og,w/2-jambW,w/2,
+    fr.outSide,fr.inSide,z0,z1,e,color));
+  if(headH>0)
+    faces=faces.concat(openingBoxFaces(og,-clearW/2,clearW/2,
+      fr.outSide,fr.inSide,z1-headH,z1,e,color));
+  if(sillH>0)
+    faces=faces.concat(openingBoxFaces(og,-clearW/2,clearW/2,
+      fr.outSide,fr.inSide,z0,z0+sillH,e,color));
+  return faces;
+}
+/* Peretele 3D ca suprafață continuă cu goluri, NU bucăți-prismă
+   separate (plin + buiandrug + parapet): prismele lăsau cusături
+   verticale la capetele buiandrugului/parapetului, de la gol până la
+   tavan/pardoseală, și banda se citea ca bloc inserat. Aici peretele
+   se taie pe coloane (limite: capete, perete comun, montanții
+   deschiderilor) × benzi de cotă (parapet/buiandrug/tavan), celulele
+   pline își împart exact muchiile, deci fața interioară/exterioară e
+   o singură suprafață coplanară, aceeași culoare și umbrire peste
+   buiandrug și parapet; muchiile rămase sunt conturul adevărat al
+   golului. Glaful e returul tăieturii: montanții laterali,
+   intradosul buiandrugului și fața parapetului, împărțite la
+   adâncimea tocului — porțiunea dinspre exterior cu culoarea feței
+   exterioare, cea dinspre interior cu a feței interioare, mijlocul
+   rămâne fața laterală a tocului însuși. Așa se citește adâncimea
+   tocului/foii/sticlei din ambele părți. */
+function openingZRange3d(op,base,wallBottom){
+  var sill=op.type==="door"?0:(op.sill==null?900:op.sill);
+  var h=op.type==="door"?(op.height||2100):(op.height||1400);
+  return {z0:sill<=0?wallBottom:base+sill,z1:base+sill+h};
+}
+function wallDescFaces(e,desc,ctx,base,wallBottom){
+  var entries=sharedEntries(desc,ctx);
+  var ops=[];
+  combinedOpenings(desc,ctx).forEach(function(op){
+    var iv=openingIntervalOnDesc(desc,op,ctx);
+    if(iv) ops.push({op:op,iv:iv,z:openingZRange3d(op,base,wallBottom)});
+  });
+  var sBounds=[0,desc.len], zBounds=[wallBottom,base+desc.height];
+  entries.forEach(function(en){
+    sBounds.push(en.s0,en.s1); zBounds.push(base+en.effH);
+  });
+  ops.forEach(function(o){
+    sBounds.push(o.iv[0],o.iv[1]); zBounds.push(o.z.z0,o.z.z1);
+  });
+  function uniqSorted(vals){
+    vals=vals.slice().sort(function(a,b){ return a-b; });
+    var out=[];
+    vals.forEach(function(v){
+      if(!out.length||v-out[out.length-1]>0.5) out.push(v);
+    });
+    return out;
+  }
+  sBounds=uniqSorted(sBounds); zBounds=uniqSorted(zBounds);
+  var jambBounds={};
+  ops.forEach(function(o){
+    jambBounds[Math.round(o.iv[0]*2)]=1;
+    jambBounds[Math.round(o.iv[1]*2)]=1;
+  });
+  /* coloanele: porțiunea comună o desenează doar gazda primară, cu
+     grosimea/înălțimea maximă (ca renderPiecesDesc) */
+  var cols=[];
+  for(var ci=0;ci<sBounds.length-1;ci++){
+    var s0=sBounds[ci], s1=sBounds[ci+1];
+    if(s1-s0<=0.5) continue;
+    var covering=entries.filter(function(en){
+      return s0>=en.s0-0.5&&s1<=en.s1+0.5;
+    });
+    var render=!covering.some(function(en){ return !en.primary; });
+    var thick=desc.thick, height=desc.height, entry=null;
+    covering.filter(function(en){ return en.primary; })
+      .forEach(function(en){
+        if(en.effT>=thick){ thick=en.effT; entry=en; }
+        height=Math.max(height,en.effH);
+      });
+    var mid=(s0+s1)/2;
+    cols.push({s0:s0,s1:s1,render:render,thick:thick,height:height,
+      cols:wallFaceColors(e,desc,
+        {shared:covering.some(function(en){ return en.primary; }),
+         entry:entry},ctx),
+      ops:ops.filter(function(o){
+        return mid>o.iv[0]-0.5&&mid<o.iv[1]+0.5;
+      }),
+      cells:[]});
+  }
+  var bands=[];
+  for(var zi=0;zi<zBounds.length-1;zi++)
+    if(zBounds[zi+1]-zBounds[zi]>0.5)
+      bands.push({z0:zBounds[zi],z1:zBounds[zi+1]});
+  cols.forEach(function(col){
+    bands.forEach(function(band){
+      var zm=(band.z0+band.z1)/2;
+      var solid=col.render&&zm>=wallBottom-0.5&&
+        zm<=base+col.height+0.5&&
+        !col.ops.some(function(o){
+          return zm>o.z.z0+0.5&&zm<o.z.z1-0.5;
+        });
+      col.cells.push(solid);
+    });
+  });
+  var faces=[];
+  function P(s,side,z){
+    var p=descAt(desc,s,side);
+    return {x:p.x,y:p.y,z:z};
+  }
+  function quad(pts,normal,color,cap){
+    faces.push({pts:pts,normal:normal,ent:e,cap:!!cap,color:color});
+  }
+  /* colțurile coloanei pe fiecare față: camera își prelungește
+     peretele cu grosime/2 la colțuri, peretele liber se mitrează */
+  function colCorners(col){
+    if(e.type==="wall"&&(col.s0<=0.5||col.s1>=desc.len-0.5)){
+      var ends=wallPieceEnds(e,desc,
+        {s0:col.s0,s1:col.s1,thick:col.thick},ctx);
+      return {aIn:ends.start.pts[1],bIn:ends.end.pts[1],
+              aOut:ends.start.pts[-1],bOut:ends.end.pts[-1]};
+    }
+    var a=col.s0, b=col.s1;
+    if(e.type==="room"){
+      if(a<=0.5) a-=col.thick/2;
+      if(b>=desc.len-0.5) b+=col.thick/2;
+    }
+    return {aIn:descAt(desc,a,col.thick/2),
+            bIn:descAt(desc,b,col.thick/2),
+            aOut:descAt(desc,a,-col.thick/2),
+            bOut:descAt(desc,b,-col.thick/2)};
+  }
+  cols.forEach(function(col){ col.corners=colCorners(col); });
+  /* intervalul tocului în coordonatele laterale ale acestui perete
+     (+ = interiorul gazdei lui desc); la deschiderea vecinului de pe
+     peretele comun, interiorul lui e partea opusă */
+  function frameSideRange(o,thick){
+    var fr=openingFrameGeom(o.op,ctx);
+    if(!fr) return null;
+    var f0,f1;
+    if(openingOnDesc(o.op,desc)){ f0=fr.outSide; f1=fr.inSide; }
+    else{ f0=-fr.inSide; f1=-fr.outSide; }
+    return [Math.max(-thick/2,Math.min(thick/2,f0)),
+            Math.max(-thick/2,Math.min(thick/2,f1))];
+  }
+  /* segmentele de glaf de o parte și de alta a tocului, cu culorile
+     fețelor spre care privesc */
+  function revealSegs(o,col){
+    var t=col.thick, fr=o?frameSideRange(o,t):null;
+    if(!fr) return [{a:-t/2,b:t/2,color:col.cols.colIn||col.cols.colOut}];
+    var segs=[];
+    if(fr[0]>-t/2+1) segs.push({a:-t/2,b:fr[0],color:col.cols.colOut});
+    if(fr[1]<t/2-1) segs.push({a:fr[1],b:t/2,color:col.cols.colIn});
+    return segs;
+  }
+  function openingAt(col,band){
+    var zm=(band.z0+band.z1)/2, found=null;
+    col.ops.forEach(function(o){
+      if(!found&&zm>o.z.z0+0.5&&zm<o.z.z1-0.5) found=o;
+    });
+    return found;
+  }
+  var nIn=[desc.normalIn.x,desc.normalIn.y,0];
+  var nOut=[-desc.normalIn.x,-desc.normalIn.y,0];
+  /* fețele interioară/exterioară: celulele alăturate cu aceeași
+     grosime/culori se unesc într-un dreptunghi, mai puțin peste
+     montanții deschiderilor (acolo muchia e conturul golului) */
+  bands.forEach(function(band,bi){
+    var run=null;
+    function flushRun(){
+      if(!run) return;
+      var c0=cols[run.i0], c1=cols[run.i1];
+      var aIn=c0.corners.aIn, bIn=c1.corners.bIn;
+      var aOut=c0.corners.aOut, bOut=c1.corners.bOut;
+      quad([{x:aIn.x,y:aIn.y,z:band.z0},{x:bIn.x,y:bIn.y,z:band.z0},
+            {x:bIn.x,y:bIn.y,z:band.z1},{x:aIn.x,y:aIn.y,z:band.z1}],
+           nIn,c0.cols.colIn,false);
+      quad([{x:bOut.x,y:bOut.y,z:band.z0},{x:aOut.x,y:aOut.y,z:band.z0},
+            {x:aOut.x,y:aOut.y,z:band.z1},{x:bOut.x,y:bOut.y,z:band.z1}],
+           nOut,c0.cols.colOut,false);
+      run=null;
+    }
+    cols.forEach(function(col,idx){
+      if(!col.cells[bi]){ flushRun(); return; }
+      if(run){
+        var prev=cols[run.i1];
+        if(prev.thick===col.thick&&
+           prev.cols.colIn===col.cols.colIn&&
+           prev.cols.colOut===col.cols.colOut&&
+           !jambBounds[Math.round(col.s0*2)]){
+          run.i1=idx; return;
+        }
+        flushRun();
+      }
+      run={i0:idx,i1:idx};
+    });
+    flushRun();
+  });
+  /* retururile: laterale (glaf de montant / capac de capăt / treaptă
+     de grosime) și orizontale (glaf de parapet/buiandrug, capac sus/jos) */
+  cols.forEach(function(col,idx){
+    var capCol=col.cols.colOut||col.cols.colIn;
+    bands.forEach(function(band,bi){
+      if(!col.cells[bi]) return;
+      [-1,1].forEach(function(dirSign){
+        var nb=cols[idx+dirSign];
+        var sPlane=dirSign<0?col.s0:col.s1;
+        var normal=dirSign<0?[-desc.dir.x,-desc.dir.y,0]
+                            :[desc.dir.x,desc.dir.y,0];
+        if(!nb){
+          /* capătul peretelui: capac între fețe (la cameră, colțul
+             prelungit; la peretele liber, mitra) */
+          var cA=dirSign<0?col.corners.aIn:col.corners.bIn;
+          var cB=dirSign<0?col.corners.aOut:col.corners.bOut;
+          quad([{x:cA.x,y:cA.y,z:band.z0},{x:cB.x,y:cB.y,z:band.z0},
+                {x:cB.x,y:cB.y,z:band.z1},{x:cA.x,y:cA.y,z:band.z1}],
+               normal,capCol,false);
+          return;
+        }
+        if(!nb.render) return; /* continuă gazda primară de dincolo */
+        if(nb.cells[bi]){
+          if(nb.thick===col.thick) return; /* interiorul peretelui */
+          /* treaptă de grosime la limita porțiunii comune */
+          [[-col.thick/2,-nb.thick/2,col.cols.colOut],
+           [nb.thick/2,col.thick/2,col.cols.colIn]].forEach(function(sg){
+            if(sg[1]-sg[0]<=1) return;
+            quad([P(sPlane,sg[0],band.z0),P(sPlane,sg[1],band.z0),
+                  P(sPlane,sg[1],band.z1),P(sPlane,sg[0],band.z1)],
+                 normal,sg[2],false);
+          });
+          return;
+        }
+        /* vecinul e gol la cota asta: glaf de montant, împărțit la toc */
+        revealSegs(openingAt(nb,band),col).forEach(function(sg){
+          quad([P(sPlane,sg.a,band.z0),P(sPlane,sg.b,band.z0),
+                P(sPlane,sg.b,band.z1),P(sPlane,sg.a,band.z1)],
+               normal,sg.color,false);
+        });
+      });
+      /* sus: capacul peretelui sau fața parapetului (glaf de jos) */
+      var above=bands[bi+1];
+      if(!above||band.z1>=base+col.height-0.5){
+        if(band.z1>=base+col.height-0.5)
+          quad([P(col.s0,-col.thick/2,band.z1),
+                P(col.s1,-col.thick/2,band.z1),
+                P(col.s1,col.thick/2,band.z1),
+                P(col.s0,col.thick/2,band.z1)],
+               [0,0,1],capCol,true);
+      }else if(!col.cells[bi+1]){
+        revealSegs(openingAt(col,above),col).forEach(function(sg){
+          quad([P(col.s0,sg.a,band.z1),P(col.s1,sg.a,band.z1),
+                P(col.s1,sg.b,band.z1),P(col.s0,sg.b,band.z1)],
+               [0,0,1],sg.color,true);
+        });
+      }
+      /* jos: capacul de bază sau intradosul buiandrugului */
+      var below=bands[bi-1];
+      if(!below||band.z0<=wallBottom+0.5){
+        if(band.z0<=wallBottom+0.5)
+          quad([P(col.s0,col.thick/2,band.z0),
+                P(col.s1,col.thick/2,band.z0),
+                P(col.s1,-col.thick/2,band.z0),
+                P(col.s0,-col.thick/2,band.z0)],
+               [0,0,-1],capCol,true);
+      }else if(!col.cells[bi-1]){
+        revealSegs(openingAt(col,below),col).forEach(function(sg){
+          quad([P(col.s0,sg.b,band.z0),P(col.s1,sg.b,band.z0),
+                P(col.s1,sg.a,band.z0),P(col.s0,sg.a,band.z0)],
+               [0,0,-1],sg.color,true);
+        });
+      }
+    });
+  });
+  return faces;
+}
 function semanticFaces(e,ctx){
   var faces=[], base=(e.base||0)+levelBaseOf(e);
   if(e.type==="room"||e.type==="wall"){
@@ -5167,41 +5579,11 @@ function semanticFaces(e,ctx){
       }):[wallDescFree(e,ctx)];
     descs.forEach(function(desc){
       if(!desc) return;
-      renderPiecesDesc(desc,ctx).forEach(function(pc){
-        var cols=wallFaceColors(e,desc,pc,ctx);
-        if(e.type==="wall"){
-          faces=faces.concat(paintWallFaces(prismFaces(
-            wallPiecePolygon(e,desc,pc,ctx),
-            base,base+pc.height,e),desc,cols));
-        }else{
-          var s0=pc.s0<=0.5?pc.s0-pc.thick/2:pc.s0;
-          var s1=pc.s1>=desc.len-0.5?pc.s1+pc.thick/2:pc.s1;
-          faces=faces.concat(paintWallFaces(segmentPrismFaces(
-            descAt(desc,s0,0),descAt(desc,s1,0),pc.thick,
-            wallBottom,base+pc.height,e),desc,cols));
-        }
-      });
-      /* buiandrugi / parapete peste și sub deschideri, inclusiv ale
-         vecinului de pe porțiunea comună (o singură dată, la primară) */
-      combinedOpenings(desc,ctx).forEach(function(op){
-        openingRenderPieces(desc,op,ctx).forEach(function(pc){
-          var a=descAt(desc,pc.s0,0), b=descAt(desc,pc.s1,0);
-          var ocols=wallFaceColors(e,desc,pc,ctx);
-          if(op.type==="door"){
-            if((op.height||2100)<pc.height)
-              faces=faces.concat(paintWallFaces(segmentPrismFaces(a,b,pc.thick,
-                base+(op.height||2100),base+pc.height,e),desc,ocols));
-          }else{
-            var sill=op.sill==null?900:op.sill, hh=op.height||1400;
-            if(sill>0)
-              faces=faces.concat(paintWallFaces(segmentPrismFaces(a,b,pc.thick,
-                wallBottom,base+sill,e),desc,ocols));
-            if(sill+hh<pc.height)
-              faces=faces.concat(paintWallFaces(segmentPrismFaces(a,b,pc.thick,
-                base+sill+hh,base+pc.height,e),desc,ocols));
-          }
-        });
-      });
+      /* perete continuu cu goluri: buiandrugul/parapetul sunt parte
+         din aceeași suprafață, glaful e returul tăieturii (vezi
+         wallDescFaces) — inclusiv deschiderile vecinului de pe
+         porțiunea comună, o singură dată, la gazda primară */
+      faces=faces.concat(wallDescFaces(e,desc,ctx,base,wallBottom));
     });
     if(e.type==="room"&&e.floor)
       faces=faces.concat(roomSlabFaces(e,base,ctx));
@@ -5210,77 +5592,155 @@ function semanticFaces(e,ctx){
   if(e.type==="door"){
     var og2=openingGeom(e,ctx);
     if(!og2) return faces;
+    var fr2=openingFrameGeom(e,ctx);
+    if(!fr2) return faces;
     var wall2=og2.wall;
     var hingeSide=e.hinge==null?-1:e.hinge;
-    var hinge=hingeSide<0?og2.jamb1:og2.jamb2;
     var swing=(e.swingIn===false?-1:1);
     var openDir={x:wall2.normalIn.x*swing,y:wall2.normalIn.y*swing};
-    /* foaia întredeschisă spre interior/exterior, ca în plan */
-    var closedDir=hingeSide<0?wall2.dir:{x:-wall2.dir.x,y:-wall2.dir.y};
-    var leafDir={x:closedDir.x*0.35+openDir.x*0.94,
-                 y:closedDir.y*0.35+openDir.y*0.94};
-    var ll=Math.hypot(leafDir.x,leafDir.y)||1;
-    leafDir={x:leafDir.x/ll,y:leafDir.y/ll};
-    var leafEnd={x:hinge.x+leafDir.x*(e.width-30),
-                 y:hinge.y+leafDir.y*(e.width-30)};
     var rBase=levelBaseOf(e)+(og2.base||0), dvariant=e.variant||"single";
-    if(dvariant==="double"){
-      var outD=[];
-      [[og2.jamb1,wall2.dir],[og2.jamb2,
-        {x:-wall2.dir.x,y:-wall2.dir.y}]].forEach(function(pair){
-        var ld={x:pair[1].x*0.35+openDir.x*0.94,
-                y:pair[1].y*0.35+openDir.y*0.94};
-        var ln=Math.hypot(ld.x,ld.y)||1;
-        var le={x:pair[0].x+ld.x/ln*(e.width/2-20),
-                y:pair[0].y+ld.y/ln*(e.width/2-20)};
-        outD=outD.concat(segmentPrismFaces(pair[0],le,40,
-          rBase+15,rBase+(e.height||2100)-15,e,"#a2845e"));
-      });
-      return outD;
+    var dH=e.height||2100;
+    var jambW2=Math.min(45,Math.max(20,e.width/8));
+    var clearW2=Math.max(100,e.width-2*jambW2);
+    var frameCol2=dvariant==="fire"?"#8a4a3a":
+      (dvariant==="garage"||dvariant==="industrial")?"#6f787f":"#7d6248";
+    /* tocul în gol, la adâncimea lui; glaful e returul peretelui */
+    faces=faces.concat(openingFrameFaces(e,og2,fr2,rBase,rBase+dH,
+      jambW2,frameCol2,45,0));
+    /* pragul, doar sub toc */
+    faces=faces.concat(openingBoxFaces(og2,-clearW2/2,clearW2/2,
+      fr2.outSide,fr2.inSide,rBase,rBase+18,e,
+      dvariant==="garage"||dvariant==="industrial"?"#8b939a":"#9a8a76"));
+    var leafSide2=fr2.frameT>=40?
+      (swing>0?fr2.inSide-20:fr2.outSide+20):fr2.centerSide;
+    var leafT2=Math.min(40,fr2.frameT);
+    function hingePt2(sign){
+      return openingPt(og2,sign*clearW2/2,leafSide2);
     }
-    if(dvariant==="sliding"||dvariant==="folding"||
-       dvariant==="garage"||dvariant==="industrial"){
-      var offD=openingEffThick(e,ctx)/2+25;
+    function leafFaces2(hinge,dirSign,width,color){
+      /* foaia întredeschisă spre interior/exterior, ca în plan,
+         cu balamaua în toc, la adâncimea aleasă. Panoul reliefat și
+         mânerul îi dau relief: altfel, din exterior, foaia retrasă
+         în glaf se citea ca panou plat umplând golul. */
+      var closedDir=dirSign>0?wall2.dir:
+        {x:-wall2.dir.x,y:-wall2.dir.y};
+      var ld={x:closedDir.x*0.35+openDir.x*0.94,
+              y:closedDir.y*0.35+openDir.y*0.94};
+      var ln=Math.hypot(ld.x,ld.y)||1;
+      var ux=ld.x/ln, uy=ld.y/ln;
+      var le={x:hinge.x+ux*width,y:hinge.y+uy*width};
+      var out=segmentPrismFaces(hinge,le,leafT2,
+        rBase+15,rBase+dH-15,e,color);
+      /* panoul reliefat nu iese din fața foii spre cameră: se
+         decalează spre toc, altfel la toc la fața peretelui ar
+         trece 6 mm dincolo de fața peretelui */
+      var pnx=-uy, pny=ux;
+      if(pnx*openDir.x+pny*openDir.y<0){ pnx=-pnx; pny=-pny; }
+      var pa={x:hinge.x+ux*width*0.14-pnx*6,
+              y:hinge.y+uy*width*0.14-pny*6};
+      var pb={x:hinge.x+ux*width*0.86-pnx*6,
+              y:hinge.y+uy*width*0.86-pny*6};
+      out=out.concat(segmentPrismFaces(pa,pb,leafT2+12,
+        rBase+260,rBase+Math.max(320,dH-260),e,
+        dvariant==="fire"?"#9c4a38":"#93744e"));
+      /* mânerul: bară prin foaie, lângă muchia liberă, la 1050 */
+      var hx=hinge.x+ux*(width-95), hy=hinge.y+uy*(width-95);
+      out=out.concat(segmentPrismFaces(
+        {x:hx-uy*52,y:hy+ux*52},{x:hx+uy*52,y:hy-ux*52},
+        26,rBase+1032,rBase+1068,e,"#3f444a"));
+      return out;
+    }
+    if(dvariant==="double"){
+      faces=faces.concat(leafFaces2(hingePt2(-1),1,clearW2/2-5,"#a2845e"));
+      faces=faces.concat(leafFaces2(hingePt2(1),-1,clearW2/2-5,"#a2845e"));
+      return faces;
+    }
+    if(dvariant==="sliding"){
+      /* foaia culisează pe fața peretelui; tocul rămâne în gol */
+      var offD=fr2.wallT/2+25;
       var pa={x:og2.jamb1.x+openDir.x*offD,y:og2.jamb1.y+openDir.y*offD};
       var pb={x:og2.jamb2.x+openDir.x*offD,y:og2.jamb2.y+openDir.y*offD};
-      return segmentPrismFaces(pa,pb,36,rBase+10,
-        rBase+(e.height||2100)-10,e,
-        dvariant==="garage"||dvariant==="industrial"?"#9aa4ab":"#a2845e");
+      faces=faces.concat(segmentPrismFaces(pa,pb,36,rBase+10,
+        rBase+dH-10,e,"#a2845e"));
+      return faces;
     }
-    return segmentPrismFaces(hinge,leafEnd,40,
-      rBase+15,rBase+(e.height||2100)-15,e,
-      dvariant==="fire"?"#b0563f":"#a2845e");
+    if(dvariant==="folding"){
+      var panels2=4, pw2=clearW2/panels2;
+      var prev2=openingPt(og2,-clearW2/2,fr2.centerSide);
+      for(var pi2=1;pi2<=panels2;pi2++){
+        var sRel2=-clearW2/2+pw2*pi2;
+        var pt2=pi2===panels2?openingPt(og2,clearW2/2,fr2.centerSide):
+          openingPt(og2,sRel2,fr2.centerSide+
+            swing*(pi2%2?pw2*0.62:-pw2*0.1));
+        faces=faces.concat(segmentPrismFaces(prev2,pt2,
+          Math.min(36,fr2.frameT),rBase+15,rBase+dH-15,e,"#a2845e"));
+        prev2=pt2;
+      }
+      return faces;
+    }
+    if(dvariant==="garage"||dvariant==="industrial"){
+      /* panoul secțional în gol, la adâncimea tocului, pe rânduri */
+      var rows2=Math.max(3,Math.round(dH/500));
+      for(var ri2=0;ri2<rows2;ri2++){
+        var rz0=rBase+18+(dH-63)*ri2/rows2;
+        var rz1=rBase+18+(dH-63)*(ri2+1)/rows2-10;
+        faces=faces.concat(openingBoxFaces(og2,-clearW2/2,clearW2/2,
+          fr2.outSide,fr2.inSide,rz0,rz1,e,"#9aa4ab"));
+      }
+      return faces;
+    }
+    faces=faces.concat(leafFaces2(hingePt2(hingeSide<0?-1:1),
+      hingeSide<0?1:-1,clearW2-10,
+      dvariant==="fire"?"#b0563f":"#a2845e"));
+    return faces;
   }
   if(e.type==="window"){
     var og3=openingGeom(e,ctx);
     if(!og3) return faces;
-    var t3=openingEffThick(e,ctx), sill3=e.sill==null?900:e.sill,
+    var fr3=openingFrameGeom(e,ctx);
+    if(!fr3) return faces;
+    var sill3=e.sill==null?900:e.sill,
         h3=e.height||1400, rBase3=levelBaseOf(e)+(og3.base||0);
-    var fd=Math.min(t3,120);
-    faces=faces.concat(segmentPrismFaces(og3.jamb1,og3.jamb2,fd,
-      rBase3+sill3,rBase3+sill3+60,e,"#d8d8d8"));
-    faces=faces.concat(segmentPrismFaces(og3.jamb1,og3.jamb2,fd,
-      rBase3+sill3+h3-60,rBase3+sill3+h3,e,"#d8d8d8"));
-    [og3.jamb1,og3.jamb2].forEach(function(jb){
-      var dir=og3.wall.dir;
-      var a={x:jb.x-dir.x*30,y:jb.y-dir.y*30};
-      var b={x:jb.x+dir.x*30,y:jb.y+dir.y*30};
-      faces=faces.concat(segmentPrismFaces(a,b,fd,
-        rBase3+sill3,rBase3+sill3+h3,e,"#d8d8d8"));
-    });
-    faces=faces.concat(segmentPrismFaces(og3.jamb1,og3.jamb2,12,
-      rBase3+sill3+60,rBase3+sill3+h3-60,e,"#8fd8e8",0.45));
     var wvariant=e.variant||"single";
+    var jambW3=Math.min(55,Math.max(24,e.width/10));
+    var clearW3=Math.max(100,e.width-2*jambW3);
+    var zBot3=rBase3+sill3, zTop3=rBase3+sill3+h3;
+    /* cadrul în gol, de adâncimea frameT, la poziția aleasă;
+       glaful interior/exterior e returul peretelui tăiat */
+    faces=faces.concat(openingFrameFaces(e,og3,fr3,zBot3,zTop3,
+      jambW3,"#cfd6db",60,60));
     var panes3=wvariant==="triple"?3:(wvariant==="double"||
       wvariant==="sliding"||wvariant==="shopfront")?
       Math.max(2,Math.round(e.width/1100)):1;
-    for(var pi3=1;pi3<panes3;pi3++){
-      var pp3={x:og3.jamb1.x+og3.wall.dir.x*e.width*pi3/panes3,
-               y:og3.jamb1.y+og3.wall.dir.y*e.width*pi3/panes3};
-      var pa3={x:pp3.x-og3.wall.dir.x*28,y:pp3.y-og3.wall.dir.y*28};
-      var pb3={x:pp3.x+og3.wall.dir.x*28,y:pp3.y+og3.wall.dir.y*28};
-      faces=faces.concat(segmentPrismFaces(pa3,pb3,fd,
-        rBase3+sill3,rBase3+sill3+h3,e,"#d8d8d8"));
+    if(wvariant==="sliding"){
+      /* canaturi decalate în adâncimea cadrului + montant central */
+      faces=faces.concat(openingBoxFaces(og3,-clearW3/2,0,
+        fr3.centerSide+fr3.frameT/4-5,fr3.centerSide+fr3.frameT/4+5,
+        zBot3+60,zTop3-60,e,"#9fd9ea",0.52));
+      faces=faces.concat(openingBoxFaces(og3,0,clearW3/2,
+        fr3.centerSide-fr3.frameT/4-5,fr3.centerSide-fr3.frameT/4+5,
+        zBot3+60,zTop3-60,e,"#9fd9ea",0.52));
+      faces=faces.concat(openingBoxFaces(og3,-25,25,
+        fr3.outSide,fr3.inSide,zBot3,zTop3,e,"#cfd6db"));
+    }else{
+      faces=faces.concat(openingBoxFaces(og3,-clearW3/2,clearW3/2,
+        fr3.centerSide-6,fr3.centerSide+6,
+        zBot3+60,zTop3-60,e,"#9fd9ea",0.52));
+      for(var pi3=1;pi3<panes3;pi3++){
+        var ps3=-clearW3/2+clearW3*pi3/panes3;
+        faces=faces.concat(openingBoxFaces(og3,ps3-25,ps3+25,
+          fr3.outSide,fr3.inSide,zBot3,zTop3,e,"#cfd6db"));
+      }
+    }
+    /* pervaz interior + solbanc exterior, peste glaful de jos,
+       cu ieșire mică din fața peretelui */
+    if(sill3>0&&wvariant!=="roof"&&wvariant!=="skylight"){
+      faces=faces.concat(openingBoxFaces(og3,
+        -e.width/2-60,e.width/2+60,fr3.inSide,fr3.wallT/2+25,
+        Math.max(rBase3,zBot3-25),zBot3,e,"#e6ded2"));
+      faces=faces.concat(openingBoxFaces(og3,
+        -e.width/2-60,e.width/2+60,-fr3.wallT/2-25,fr3.outSide,
+        Math.max(rBase3,zBot3-35),zBot3-8,e,"#b9bec4"));
     }
     return faces;
   }
@@ -5434,8 +5894,8 @@ function semanticVolume(e,ctx){
     objectBoxes(e).forEach(function(b){ v+=b[2]*b[3]*(b[5]-b[4]); });
     return v;
   }
-  if(e.type==="door") return e.width*(e.height||2100)*40;
-  if(e.type==="window") return e.width*(e.height||1400)*60;
+  if(e.type==="door") return e.width*(e.height||2100)*openingFrameT(e);
+  if(e.type==="window") return e.width*(e.height||1400)*openingFrameT(e);
   if(e.type==="block"){
     var def=blockDef(e), sc=e.scale||1, vv=0;
     if(def) def.ents.forEach(function(child){
@@ -5722,6 +6182,9 @@ function openingEntFromHit(kind,hit,spec,id){
   if(hit.desc.hostType==="wall") e.wallId=hit.desc.host.id;
   else{ e.roomId=hit.desc.host.id; e.wallIdx=hit.desc.idx; }
   if(spec.variant) e.variant=spec.variant;
+  if(spec.frameT!=null) e.frameT=spec.frameT;
+  if(spec.framePos) e.framePos=spec.framePos;
+  if(spec.frameOff!=null) e.frameOff=spec.frameOff;
   if(kind==="door"){ e.hinge=spec.hinge; e.swingIn=spec.swingIn; }
   else e.sill=spec.sill;
   return e;
@@ -6263,9 +6726,11 @@ function openObjectParams(kind){
   if(!cat) return;
   if(cat.host==="door"){
     var ds={width:cat.w,height:cat.h,hinge:-1,swingIn:true,
-      variant:cat.variant||"single"};
+      variant:cat.variant||"single",frameT:80,
+      framePos:(cat.variant==="garage"||cat.variant==="industrial")?
+        "out":"in"};
     openSemSheet(cat.name,
-      "Lățimea deschiderii și sensul, apoi atingi peretele — al unei camere sau liber. Pe peretele comun taie prin ambele camere, de la pardoseală la înălțimea ușii.",
+      "Lățimea deschiderii și sensul, apoi atingi peretele — al unei camere sau liber. Pe peretele comun taie prin ambele camere, de la pardoseală la înălțimea ușii. Golul se taie în perete, iar tocul (implicit 80; ușa la fața interioară, garajul la exterior) stă în gol — glaful rămas îl decizi mai jos.",
       function(body){
         var wNum=numRow("Lățime deschidere",ds.width,"mm",function(v){
           ds.width=Math.max(400,Math.min(6000,v));
@@ -6293,10 +6758,14 @@ function openObjectParams(kind){
         body.appendChild(selectRow("Deschidere",
           [["in","Spre interiorul camerei"],["out","Spre exterior"]],"in",
           function(v){ ds.swingIn=v==="in"; }).row);
+        body.appendChild(pSection("Toc și glaf"));
+        addOpeningFrameControls(ds,function(r){ body.appendChild(r); },
+          function(fn){ fn(ds); },{kind:"door"});
       },
       function(){
         startPlace({kind:"door",width:ds.width,height:ds.height,
           hinge:ds.hinge,swingIn:ds.swingIn,variant:ds.variant,
+          frameT:ds.frameT,framePos:ds.framePos,frameOff:ds.frameOff,
           hint:cat.name+" "+Math.round(ds.width)+"×"+
             Math.round(ds.height)+
             " — atinge peretele unde stă ușa (cameră sau perete liber)"});
@@ -6306,9 +6775,9 @@ function openObjectParams(kind){
   }
   if(cat.host==="window"){
     var ws={width:cat.w,sill:cat.sill==null?900:cat.sill,height:cat.h,
-      variant:cat.variant||"single"};
+      variant:cat.variant||"single",frameT:70,framePos:"center"};
     openSemSheet(cat.name,
-      "Lățime, parapet (de la pardoseală la pervaz) și înălțime, apoi atingi peretele — al unei camere sau liber. Deschiderea se taie între parapet și parapet+înălțime.",
+      "Lățime, parapet (de la pardoseală la pervaz) și înălțime, apoi atingi peretele — al unei camere sau liber. Deschiderea se taie între parapet și parapet+înălțime. Cadrul (implicit 70, centrat) stă în gol — glaful interior/exterior îl decizi mai jos.",
       function(body){
         body.appendChild(numRow("Lățime",ws.width,"mm",function(v){
           ws.width=Math.max(300,Math.min(8000,v));
@@ -6323,10 +6792,14 @@ function openObjectParams(kind){
           Object.keys(WIN_VARIANTS).map(function(k){
             return [k,WIN_VARIANTS[k]]; }),ws.variant,
           function(v){ ws.variant=v; }).row);
+        body.appendChild(pSection("Toc și glaf"));
+        addOpeningFrameControls(ws,function(r){ body.appendChild(r); },
+          function(fn){ fn(ws); },{kind:"window"});
       },
       function(){
         startPlace({kind:"window",width:ws.width,sill:ws.sill,
           height:ws.height,variant:ws.variant,
+          frameT:ws.frameT,framePos:ws.framePos,frameOff:ws.frameOff,
           hint:cat.name+" "+Math.round(ws.width)+" · parapet "+
             Math.round(ws.sill)+" · înălțime "+Math.round(ws.height)+
             " — atinge peretele unde stă fereastra (cameră sau perete liber)"});
@@ -7094,6 +7567,129 @@ function faceColorRow(label,getCur,onPick,desc){
   refresh();
   return {row:pRow(label,wrap,desc),refresh:refresh};
 }
+/* controalele „Toc și glaf”, aceleași în Proprietăți (perete cunoscut,
+   glafurile se citesc exact) și la plasarea din Bibliotecă (peretele
+   se alege după, offsetul se strânge atunci în grosimea lui).
+   obj = entitatea sau specificația de plasare; mut(fn) aplică fn pe
+   țintă (entitatea, la selecție simplă) cu undo/redesenare. */
+function addOpeningFrameControls(obj,add,mut,opts){
+  opts=opts||{};
+  var kind=opts.kind||obj.type||"door";
+  var wallT=opts.wallT||null;
+  function curT(){
+    return obj.frameT!=null?openingFrameT(obj):
+      openingFrameDefaultT(kind);
+  }
+  function geom(){
+    var t=curT();
+    if(wallT) t=Math.min(t,wallT);
+    var maxOff=wallT?Math.max(0,wallT-t):400;
+    var pos=openingFramePos(obj), off;
+    if(pos==="in") off=0;
+    else if(pos==="out") off=maxOff;
+    else if(pos==="offset")
+      off=Math.max(0,Math.min(maxOff,obj.frameOff||0));
+    else off=maxOff/2;
+    return {t:t,maxOff:maxOff,pos:pos,off:off};
+  }
+  function set(fn){
+    mut(function(x){ fn(x||obj); });
+    sync();
+  }
+  var tRow=numRow("Grosime toc",curT(),"mm",function(v){
+    set(function(t){
+      t.frameT=Math.max(20,Math.min(600,Math.round(v)));
+      if(wallT&&t.framePos==="offset")
+        t.frameOff=Math.min(t.frameOff||0,
+          Math.max(0,wallT-Math.min(t.frameT,wallT)));
+    });
+  },{gt0:true,desc:kind==="window"?
+    "Adâncimea cadrului în golul din perete (uzual 70)":
+    "Adâncimea tocului în golul din perete (uzual 80)"});
+  add(tRow.row);
+  var seg=pEl("div","seg");
+  seg.setAttribute("role","group");
+  seg.setAttribute("aria-label","Poziție în perete");
+  var segBtns=[["in","Interior"],["center","Centrat"],
+    ["out","Exterior"],["offset","Offset"]].map(function(o){
+    var b=pEl("button",null,o[1]);
+    b.onclick=function(){
+      set(function(t){
+        if(o[0]==="offset"&&t.frameOff==null)
+          t.frameOff=Math.round(geom().off);
+        t.framePos=o[0];
+      });
+    };
+    seg.appendChild(b);
+    return {v:o[0],btn:b};
+  });
+  add(pRow("Poziție în perete",seg,opts.hostType==="wall"?
+    "Interior = partea stângă a peretelui liber (direcția lui); "+
+    "offset = mm de la fața interioară la toc":
+    "Unde stă tocul în grosimea peretelui; "+
+    "offset = mm de la fața interioară la toc"));
+  var slider=document.createElement("input");
+  slider.type="range"; slider.min="0"; slider.step="5";
+  slider.setAttribute("aria-label","Glaf interior, offset în mm");
+  var num=document.createElement("input");
+  num.type="number"; num.inputMode="decimal"; num.step="any";
+  num.className="frameOffNum";
+  num.setAttribute("aria-label","Glaf interior în mm");
+  num.addEventListener("focus",function(){
+    setTimeout(function(){ num.select(); },0);
+  });
+  num.addEventListener("keydown",function(ev){
+    if(ev.key==="Enter"){ ev.preventDefault(); num.blur(); }
+  });
+  slider.addEventListener("input",function(){
+    var v=parseFloat(slider.value);
+    if(!isFinite(v)) return;
+    set(function(t){ t.framePos="offset"; t.frameOff=Math.round(v); });
+  });
+  num.addEventListener("input",function(){
+    var v=parseFloat(num.value.trim().replace(",","."));
+    if(!isFinite(v)) return;
+    set(function(t){
+      t.framePos="offset";
+      t.frameOff=Math.max(0,Math.round(v));
+    });
+  });
+  var wrap=pEl("div","ctl");
+  wrap.appendChild(slider); wrap.appendChild(num);
+  wrap.appendChild(pEl("span","unit","mm"));
+  add(pRow("Glaf interior (offset)",wrap,
+    "De la fața interioară a peretelui la fața tocului — "+
+    "tragi sliderul sau scrii valoarea"));
+  var ro=pEl("span","ro","");
+  add(pRow("Glaf",ro,wallT?
+    "Ce rămâne din grosimea peretelui de o parte și de alta a tocului":
+    "Glafurile se calculează pe peretele ales la plasare"));
+  function sync(){
+    var g=geom();
+    if(document.activeElement!==tRow.input)
+      tRow.input.value=String(Math.round(curT()));
+    segBtns.forEach(function(s){
+      var on=s.v===g.pos;
+      s.btn.classList.toggle("on",on);
+      s.btn.setAttribute("aria-pressed",on?"true":"false");
+    });
+    slider.max=String(Math.round(g.maxOff));
+    slider.disabled=g.maxOff<=0;
+    if(document.activeElement!==slider)
+      slider.value=String(Math.round(g.off));
+    if(document.activeElement!==num)
+      num.value=String(Math.round(g.off));
+    num.disabled=g.maxOff<=0;
+    ro.textContent=wallT?
+      "interior "+Math.round(g.off)+" mm · exterior "+
+      Math.round(g.maxOff-g.off)+" mm · perete "+
+      Math.round(wallT)+" mm"+
+      (curT()>wallT?" · tocul e limitat la grosimea peretelui":""):
+      "offset "+Math.round(g.off)+" mm de la fața interioară";
+  }
+  sync();
+  return {sync:sync};
+}
 function buildSemanticProps(e,add,mut,addPoint3Rows){
   function clampOpenings(){
     /* deschiderile rămân pe pereți: offsetul efectiv se strânge singur */
@@ -7496,6 +8092,11 @@ function buildSemanticProps(e,add,mut,addPoint3Rows){
         mut(function(){ e.height=Math.max(200,Math.min(3600,v)); });
       },{gt0:true,desc:"Deschiderea: parapet … parapet+înălțime"}).row);
     }
+    add(pSection("Toc și glaf"));
+    addOpeningFrameControls(e,add,mut,{
+      kind:e.type,
+      wallT:og?openingEffThick(e):null,
+      hostType:og?og.desc.hostType:null});
     if(og){
       add(numRow("Poziție pe perete",Math.round(og.off),"mm",function(v){
         mut(function(){
@@ -7567,12 +8168,13 @@ function semanticSummary(e){
       " · peretele "+(og.wall.idx+1)+" al camerei „"+
         (og.room.name||"Cameră")+"”":" · peretele liber")+
       (sharedEntries(og.desc).length?" (comun)":""):"";
+    var frameTxt=og?" · "+openingFrameText(e):"";
     if(e.type==="door")
       return semName(e)+" "+Math.round(e.width)+"×"+
-        Math.round(e.height||2100)+hostTxt;
+        Math.round(e.height||2100)+hostTxt+frameTxt;
     return semName(e)+" "+Math.round(e.width)+" · parapet "+
       Math.round(e.sill==null?900:e.sill)+" · înălțime "+
-      Math.round(e.height||1400)+hostTxt;
+      Math.round(e.height||1400)+hostTxt+frameTxt;
   }
   if(e.type==="block")
     return "Bloc „"+e.name+"” · scară "+
@@ -8991,6 +9593,20 @@ function applySnap(wp, fine, excludeId, calm){
       });
     }
     else if(isSolid(e)){
+      /* deschiderea în elevație: colțurile/mijloacele dreptunghiului
+         ei (aliniere parapet/buiandrug cu vecinele) */
+      var egS=openingElevGeom(e);
+      if(egS){
+        cands=[
+          {pt:{x:egS.x1,y:egS.z0},kind:"deschidere"},
+          {pt:{x:egS.x2,y:egS.z0},kind:"deschidere"},
+          {pt:{x:egS.x2,y:egS.z1},kind:"deschidere"},
+          {pt:{x:egS.x1,y:egS.z1},kind:"deschidere"},
+          {pt:{x:egS.cu,y:egS.z0},kind:"deschidere"},
+          {pt:{x:egS.cu,y:egS.z1},kind:"deschidere"},
+          {pt:{x:egS.cu,y:(egS.z0+egS.z1)/2},kind:"centru"}
+        ];
+      }else{
       /* aliniere la volumele din alte planuri: colțurile/mijloacele
          proiecției, cu offsetul feței spre privitor pe axa lipsă */
       var pb=solidProjBBox(e,curPlane);
@@ -9010,6 +9626,7 @@ function applySnap(wp, fine, excludeId, calm){
         {pt:{x:pb.x1,y:(pb.y1+pb.y2)/2},kind:"proiecție",offset:off3},
         {pt:{x:pb.x2,y:(pb.y1+pb.y2)/2},kind:"proiecție",offset:off3}
       ];
+      }
     }
     else return;
     cands.forEach(function(s){
@@ -9430,13 +10047,16 @@ function perfVilla(){
         colIn:"#e8e2d6",colOut:"#c9b8a3"});
       ents.push({id:nid(),type:"door",roomId:rid,wallIdx:gx<3?1:3,
         offset:1750,width:900,height:2100,hinge:-1,swingIn:true,
+        frameT:80,framePos:"in",
         layer:"Uși/Ferestre",base:0,levelId:lv.id});
       ents.push({id:nid(),type:"window",roomId:rid,
         wallIdx:gy===0?0:2,offset:1400,width:1400,sill:900,
-        height:1400,layer:"Uși/Ferestre",base:0,levelId:lv.id});
+        height:1400,frameT:70,framePos:"center",
+        layer:"Uși/Ferestre",base:0,levelId:lv.id});
       ents.push({id:nid(),type:"window",roomId:rid,
         wallIdx:gy===0?0:2,offset:2900,width:1100,sill:900,
-        height:1400,layer:"Uși/Ferestre",base:0,levelId:lv.id});
+        height:1400,frameT:70,framePos:"center",
+        layer:"Uși/Ferestre",base:0,levelId:lv.id});
       for(var oi=0;oi<9;oi++){
         var k=kinds[(oi+gx+gy*4+li)%kinds.length];
         ents.push({id:nid(),type:"object",kind:k[0],
@@ -9708,11 +10328,16 @@ function render(c, v, w, h, main){
   }
   var mvDelta=main?movePreviewDelta():null;
   /* volumele din celelalte planuri: proiecție punctată turcoaz,
-     selectabilă și editabilă (liniile continue = planul curent) */
+     selectabilă și editabilă (liniile continue = planul curent);
+     deschiderile cu peretele paralel cu elevația se desenează la
+     sfârșit, ca simbol adevărat peste conturul punctat al camerei */
+  var elevOpenings=[];
   entities.forEach(function(e){
     if(inPlane(e)||!isSolid(e)) return;
     if(planVis(e)==="hidden") return;
     var l=layerByName(e.layer); if(l&&!l.visible) return;
+    var eg=openingElevGeom(e);
+    if(eg){ elevOpenings.push({e:e,eg:eg}); return; }
     var pb=solidProjBBox(e,curPlane);
     if(!pb) return;
     var a=w2s({x:pb.x1,y:pb.y2},v,w,h), b=w2s({x:pb.x2,y:pb.y1},v,w,h);
@@ -9735,6 +10360,15 @@ function render(c, v, w, h, main){
       (sel?" · bază "+PLANES[entPlane(e)].eAxis+" "+Math.round(e.base||0):""),
       a.x+4,Math.max(12,a.y-4));
     c.restore();
+  });
+  elevOpenings.sort(function(p,q){ return p.eg.near-q.eg.near; });
+  elevOpenings.forEach(function(o){
+    var sel=isSelected(o.e.id);
+    if(main&&tool==="move"&&mvDelta&&(mvDelta.dx||mvDelta.dy)&&sel){
+      c.save(); c.globalAlpha=.25;
+      drawElevOpening(c,v,w,h,o.e,sel,o.eg);
+      c.restore();
+    }else drawElevOpening(c,v,w,h,o.e,sel,o.eg);
   });
   /* desene mari (DWG cu zeci de mii de entități după expandarea blocurilor):
      sărim ce e în afara ecranului, altfel fiecare cadru îngheață telefonul */
@@ -10310,12 +10944,22 @@ function gripPointsOf(e){
           var swingD=e.swingIn===false?-1:1;
           var openDir={x:og.wall.normalIn.x*swingD,
                        y:og.wall.normalIn.y*swingD};
+          /* balamaua e în toc, la adâncimea aleasă în perete */
+          var frG=openingFrameGeom(e);
+          var jambWG=Math.min(45,Math.max(20,e.width/8));
+          var clearWG=Math.max(100,e.width-2*jambWG);
+          var leafSideG=frG&&frG.frameT>=40?
+            (swingD>0?frG.inSide-20:frG.outSide+20):
+            (frG?frG.centerSide:0);
+          function hingeG(sign){
+            return openingPt(og,sign*clearWG/2,leafSideG);
+          }
           var leaves=variant==="double"?
-            [{hinge:og.jamb1,dirSign:1,w:e.width/2,idx:0},
-             {hinge:og.jamb2,dirSign:-1,w:e.width/2,idx:1}]:
-            [{hinge:(e.hinge==null?-1:e.hinge)<0?og.jamb1:og.jamb2,
+            [{hinge:hingeG(-1),dirSign:1,w:clearWG/2,idx:0},
+             {hinge:hingeG(1),dirSign:-1,w:clearWG/2,idx:1}]:
+            [{hinge:hingeG((e.hinge==null?-1:e.hinge)<0?-1:1),
               dirSign:(e.hinge==null?-1:e.hinge)<0?1:-1,
-              w:e.width,idx:0}];
+              w:clearWG,idx:0}];
           leaves.forEach(function(lf){
             var ux=(og.wall.dir.x*lf.dirSign+openDir.x)/Math.SQRT2;
             var uy=(og.wall.dir.y*lf.dirSign+openDir.y)/Math.SQRT2;
@@ -10334,10 +10978,11 @@ function drawGrips(c,v,w,h){
     var l=layerByName(e.layer); if(l&&!l.visible) return;
     var grips=inPlane(e)?gripPointsOf(e):
       (isSolid(e)?projGripPointsOf(e):[]);
-    var pb=inPlane(e)?null:solidProjBBox(e,curPlane);
+    var pb=inPlane(e)?null:viewBBoxOf(e);
     grips.forEach(function(g){
       var s=w2s(g.pt,v,w,h);
-      if(g.proj&&(g.kind==="projH"||g.kind==="projBase")){
+      if(g.proj&&(g.kind==="projH"||g.kind==="projBase"||
+                   g.kind==="elevTop"||g.kind==="elevSill")){
         /* grip turcoaz mare pe muchie + etichetă, ca să se vadă ce editează */
         c.fillStyle=TURQ; c.strokeStyle=INK; c.lineWidth=1.6;
         c.fillRect(s.x-6.5,s.y-6.5,13,13); c.strokeRect(s.x-6.5,s.y-6.5,13,13);
@@ -10346,13 +10991,14 @@ function drawGrips(c,v,w,h){
           var ox=s.x-cen.x, oy=s.y-cen.y, ol=Math.hypot(ox,oy)||1;
           c.font="700 11px system-ui"; c.fillStyle=TURQ;
           c.textAlign="center"; c.textBaseline="middle";
-          c.fillText(g.kind==="projH"?"h":"bază",
+          c.fillText(g.kind==="elevSill"?"parapet":
+            (g.kind==="projH"||g.kind==="elevTop")?"h":"bază",
             s.x+ox/ol*22,s.y+oy/ol*16);
           c.textAlign="left"; c.textBaseline="alphabetic";
         }
         return;
       }
-      if(g.kind==="projMove"){
+      if(g.kind==="projMove"||g.kind==="elevMove"){
         c.beginPath(); c.arc(s.x,s.y,8,0,7);
         c.fillStyle=CV_CHIP; c.fill();
         c.strokeStyle=TURQ; c.lineWidth=2; c.stroke();
@@ -13604,6 +14250,21 @@ function pick(p){
         score=tol+Math.log(area)-idx*0.001;
       }
     }else if(isSolid(e)){
+      /* deschiderea în elevație: dreptunghiul ei adevărat bate
+         interiorul camerei; dintre două deschideri suprapuse în
+         proiecție câștigă cea de pe peretele din față */
+      var eg=openingElevGeom(e);
+      if(eg){
+        var rect={x1:eg.x1,y1:eg.z0,x2:eg.x2,y2:eg.z1};
+        var cE=[{x:rect.x1,y:rect.y1},{x:rect.x2,y:rect.y1},
+                {x:rect.x2,y:rect.y2},{x:rect.x1,y:rect.y2}], dE=1e18;
+        for(var ie=0;ie<4;ie++)
+          dE=Math.min(dE,distToSeg(p,cE[ie],cE[(ie+1)%4]));
+        if(ptInBox(p,rect)) score=tol*0.25-eg.near*1e-6;
+        else if(dE<=tol) score=tol*0.25+dE-eg.near*1e-6;
+        if(score!=null&&score<bestScore){ bestScore=score; best=e; }
+        return;
+      }
       /* proiecția punctată a unui volum din alt plan: selectabilă cu
          aceeași toleranță de deget; geometria de pe planul curent
          câștigă la egalitate (penalizare), muchia punctată bate
@@ -13632,14 +14293,14 @@ function applySelDrag(){
   }
   function segsOf(e){
     if(inPlane(e)) return outlineSegments(e);
-    var pb=solidProjBBox(e,curPlane); if(!pb) return [];
+    var pb=viewBBoxOf(e); if(!pb) return [];
     var c=[{x:pb.x1,y:pb.y1},{x:pb.x2,y:pb.y1},
            {x:pb.x2,y:pb.y2},{x:pb.x1,y:pb.y2}];
     return [[c[0],c[1]],[c[1],c[2]],[c[2],c[3]],[c[3],c[0]]];
   }
   function containsOf(e,p){
     if(inPlane(e)) return entityContains(e,p);
-    var pb=solidProjBBox(e,curPlane);
+    var pb=viewBBoxOf(e);
     return !!pb&&ptInBox(p,pb);
   }
   if(selDrag.mode==="box"){
@@ -13700,12 +14361,13 @@ function pickGrip(screenPt){
       }
       /* la placă subțire muchiile aproape coincid: înălțimea câștigă,
          cercul de mutare pierde în fața muchiilor */
-      var score=d+(g.kind==="projMove"?10:(g.kind==="mid"?4:
+      var score=d+((g.kind==="projMove"||g.kind==="elevMove")?10:(g.kind==="mid"?4:
         (g.kind==="doorSwing"||g.kind==="doorSlide"||
          g.kind==="stairArcStart"||g.kind==="stairArcEnd"||
          g.kind==="landDepth"||g.kind==="landHeight")?-6:
         g.kind==="semRotate"?-2:
-        (g.kind==="semAlong"||g.kind==="semJamb")?6:0));
+        (g.kind==="semAlong"||g.kind==="semJamb"||
+         g.kind==="elevJamb")?6:0));
       if(score<bestScore){ bestScore=score; best={ent:e,grip:g}; }
     });
   });
@@ -13993,6 +14655,8 @@ function applyGripDrag(p,calmMode){
     gripDrag.grip.kind==="projBase"?
       "Bază "+PLANES[entPlane(gripDrag.ent)].eAxis+" "+
         Math.round(gripDrag.ent.base||0)+" mm":
+    gripDrag.grip.kind.indexOf("elev")===0?
+      openingElevText(gripDrag.ent):
       coordsText(gres.pt);
   document.getElementById("snapTag").textContent=
     gres.kind?("snap: "+gres.kind):"";
@@ -14062,7 +14726,8 @@ cv.addEventListener("pointerdown",function(e){
        oriunde altundeva închide bara de valoare și atinge normal */
     var grKeep=(tool==="select")?pickGrip(p):null;
     if(!(grKeep&&grKeep.ent.id===valueEdit.id&&
-         (grKeep.grip.kind==="projH"||grKeep.grip.kind==="projBase")))
+         (grKeep.grip.kind==="projH"||grKeep.grip.kind==="projBase"||
+          grKeep.grip.kind.indexOf("elev")===0)))
       closeValueEdit(true);
   }
   updateHover(p);
@@ -14229,6 +14894,7 @@ function endPointer(e,cancelled){
           gent=gripDrag.ent;
       gripDrag=null;
       if(wasPushed||gk==="projH"||gk==="projBase"||
+         gk.indexOf("elev")===0||
          gk==="semRotate"||gk==="doorSwing"||gk==="doorSlide"||
          gk==="stairArcStart"||gk==="stairArcEnd"||
          gk==="landDepth"||gk==="landHeight"){
@@ -14257,6 +14923,8 @@ function endPointer(e,cancelled){
                     (stairParams(gent).n2-1)+" după)":
                 (gk==="doorSwing"||gk==="doorSlide")?
                   "Ușă: "+doorStateText(gent):
+                gk.indexOf("elev")===0?
+                  openingElevText(gent)+" — sau scrie valoarea și ✓":
                 gk==="projMove"?"Volum mutat":"Punct mutat");
         else if(gk==="doorSwing"||gk==="doorSlide")
           toast("Trage arcul: spre celălalt capăt = balama stânga/dreapta · prin perete = înăuntru/afară");
@@ -14268,7 +14936,15 @@ function endPointer(e,cancelled){
           toast("Trage «podest» înainte/înapoi ca să schimbi adâncimea podestului");
         else if(gk==="landHeight")
           toast("Trage «+înălțime» înainte/înapoi ca să muți podestul mai sus/mai jos");
+        else if(gk.indexOf("elev")===0)
+          toast(gent.type==="door"?
+            "Trage centrul de-a lungul peretelui · montanții = lățime · «h» = înălțime — sau scrie valoarea și ✓":
+            "Trage centrul pe perete și pe verticală · montanții = lățime · «h» = înălțime · «parapet» = parapet — sau scrie valoarea și ✓");
         if(gk==="projH") openValueEdit("extH",gent);
+        else if(gk==="elevMove") openValueEdit("opOffset",gent);
+        else if(gk==="elevSill") openValueEdit("opSill",gent);
+        else if(gk==="elevJamb") openValueEdit("opWidth",gent);
+        else if(gk==="elevTop") openValueEdit("opHeight",gent);
         else if(gk==="projBase") openValueEdit("base",gent);
         else if(gk==="semRotate") openValueEdit("rot",gent);
         draw(); return;
@@ -19217,7 +19893,111 @@ function solidProjBBox(e,planeKey){
    jos, «bază»); cercul din centru mută volumul în vedere. Din planul
    opus grip-urile sunt chiar ale profilului, transformate (oglindit). */
 function isProjSolid(e){ return isSolid(e)&&!inPlane(e); }
+/* Deschiderea în elevație (Față/Spate/Stânga/Dreapta): dacă peretele
+   ei e paralel cu planul vederii, deschiderea se vede ca dreptunghi
+   adevărat (lățime × înălțime, la parapetul ei) și se editează ca în
+   plan — tragi de centru de-a lungul peretelui și pe verticală
+   (parapet), de montanți pentru lățime, de sus pentru înălțime, de
+   jos pentru parapet; ușa alunecă doar de-a lungul peretelui, baza
+   rămâne la pardoseală. Peretele oblic față de vedere rămâne
+   proiecție punctată (dreptunghiul ar fi scurtat, editarea ar minți).
+   Deschiderea de pe peretele din spate se desenează palid/punctat și
+   pierde atingerea în fața celei de pe peretele din față. */
+function openingElevGeom(e){
+  if(!isOpening(e)||mode3d) return null;
+  var pl=PLANES[curPlane];
+  if(!pl||pl.v[2]!==1) return null;   /* doar elevațiile */
+  var og=openingGeom(e);
+  if(!og) return null;
+  var alongU=og.wall.dir.x*pl.u[0]+og.wall.dir.y*pl.u[1];
+  if(Math.abs(alongU)<0.99) return null;
+  var sill=e.type==="door"?0:(e.sill==null?900:e.sill);
+  var height=e.type==="door"?(e.height||2100):(e.height||1400);
+  var zBase=levelBaseOf(e)+(og.base||0);
+  var cu=og.center.x*pl.u[0]+og.center.y*pl.u[1];
+  var viewer=[pl.u[1]*pl.v[2]-pl.u[2]*pl.v[1],
+              pl.u[2]*pl.v[0]-pl.u[0]*pl.v[2],
+              pl.u[0]*pl.v[1]-pl.u[1]*pl.v[0]];
+  return {og:og,alongU:alongU>0?1:-1,cu:cu,
+    x1:cu-e.width/2,x2:cu+e.width/2,
+    z0:zBase+sill,z1:zBase+sill+height,
+    sill:sill,height:height,zBase:zBase,
+    facing:(og.wall.normalIn.x*viewer[0]+
+            og.wall.normalIn.y*viewer[1])<0,
+    near:-(og.center.x*pl.e[0]+og.center.y*pl.e[1]),
+    wallLen:og.wall.len,wallH:og.wall.height};
+}
+function openingElevText(e){
+  var eg=openingElevGeom(e);
+  if(!eg) return "";
+  var left=Math.round(eg.og.off-e.width/2);
+  var right=Math.round(eg.wallLen-eg.og.off-e.width/2);
+  return (e.type==="door"?"Ușă ":"Fereastră ")+
+    Math.round(e.width)+"×"+Math.round(eg.height)+
+    (e.type==="window"?" · parapet "+Math.round(eg.sill):"")+
+    " · de la capete "+left+" / "+right+" mm";
+}
+/* simbolul deschiderii în elevație: toc + sticlă/foaie, ca pe fațadă;
+   cea de pe peretele din spate, palidă și punctată (se vede prin
+   clădire, dar nu fură ochiul/atingerea celei din față) */
+function drawElevOpening(c,v,w,h,e,sel,eg){
+  var a=w2s({x:eg.x1,y:eg.z1},v,w,h), b=w2s({x:eg.x2,y:eg.z0},v,w,h);
+  var far=!eg.facing&&!sel;
+  c.save();
+  if(far) c.globalAlpha=.5;
+  c.fillStyle=sel?turqA(.16):CV_BG;
+  c.globalAlpha*=sel?1:.88;
+  c.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);
+  c.globalAlpha=far?.5:1;
+  var jambMm=e.type==="window"?Math.min(55,Math.max(24,e.width/10))
+                             :Math.min(45,Math.max(20,e.width/8));
+  var ins=Math.max(3,Math.min(16,jambMm*v.scale));
+  if(e.type==="window"){
+    c.fillStyle=turqA(sel?.30:.18);
+    c.fillRect(a.x+ins,a.y+ins,
+      Math.max(1,b.x-a.x-2*ins),Math.max(1,b.y-a.y-2*ins));
+  }
+  c.strokeStyle=sel?TURQ:INK;
+  c.lineWidth=sel?2.2:1.6;
+  if(far) c.setLineDash([6,4]);
+  c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+  c.lineWidth=sel?1.6:1.1;
+  c.strokeRect(a.x+ins,a.y+ins,
+    Math.max(1,b.x-a.x-2*ins),Math.max(1,b.y-a.y-2*ins));
+  c.setLineDash([]);
+  if(e.type==="window"){
+    var variant=e.variant||"single";
+    var panes=variant==="triple"?3:(variant==="double"||
+      variant==="sliding"||variant==="shopfront")?
+      Math.max(2,Math.round(e.width/1100)):1;
+    c.beginPath();
+    for(var pi=1;pi<panes;pi++){
+      var mx=a.x+(b.x-a.x)*pi/panes;
+      c.moveTo(mx,a.y+ins); c.lineTo(mx,b.y-ins);
+    }
+    /* pervazul, cu ieșire din toc */
+    var sillOut=60*v.scale;
+    c.moveTo(a.x-sillOut,b.y); c.lineTo(b.x+sillOut,b.y);
+    c.stroke();
+  }else{
+    /* mânerul, lângă montantul opus balamalei, la 1050 */
+    var hinge=e.hinge==null?-1:e.hinge;
+    var hx=w2s({x:eg.cu-hinge*eg.alongU*(e.width/2-110),
+                y:eg.zBase+1050},v,w,h);
+    c.beginPath(); c.arc(hx.x,hx.y,3.2,0,7);
+    c.fillStyle=sel?TURQ:INK; c.fill();
+  }
+  if(sel){
+    c.font="700 11px system-ui"; c.fillStyle=TURQ;
+    c.textAlign="center";
+    c.fillText(openingElevText(e),(a.x+b.x)/2,Math.max(12,a.y-8));
+    c.textAlign="left";
+  }
+  c.restore();
+}
 function viewBBoxOf(e){
+  var eg=openingElevGeom(e);
+  if(eg) return {x1:eg.x1,y1:eg.z0,x2:eg.x2,y2:eg.z1};
   if(inPlane(e)) return entityBBox(e);
   if(isSolid(e)) return solidProjBBox(e,curPlane);
   return entityBBox(e);
@@ -19237,6 +20017,21 @@ function viewToProfile(e,p){
           y:p3[0]*ep.v[0]+p3[1]*ep.v[1]+p3[2]*ep.v[2]};
 }
 function projGripPointsOf(e){
+  if(isOpening(e)){
+    var eg=openingElevGeom(e);
+    if(!eg) return [];
+    var zm=(eg.z0+eg.z1)/2, grips=[
+      {pt:{x:eg.cu,y:zm},kind:"elevMove",proj:true},
+      {pt:{x:eg.cu-eg.alongU*e.width/2,y:zm},
+       kind:"elevJamb",idx:0,proj:true},
+      {pt:{x:eg.cu+eg.alongU*e.width/2,y:zm},
+       kind:"elevJamb",idx:1,proj:true},
+      {pt:{x:eg.cu,y:eg.z1},kind:"elevTop",proj:true}
+    ];
+    if(e.type==="window")
+      grips.push({pt:{x:eg.cu,y:eg.z0},kind:"elevSill",proj:true});
+    return grips;
+  }
   if(!isProjSolid(e)||isSemantic(e)) return [];
   var pb=solidProjBBox(e,curPlane); if(!pb) return [];
   var pl=PLANES[curPlane], ep=PLANES[entPlane(e)];
@@ -19274,6 +20069,25 @@ function restoreEnt(e,orig){
 function shiftEntityView(e,dx,dy,ctxIds){
   if(ctxIds===undefined) ctxIds=selectedIds;
   if(inPlane(e)){ shiftEntity(e,dx,dy,ctxIds); return; }
+  if(isOpening(e)){
+    /* mutată împreună cu gazda: offsetul/parapetul rămân */
+    if(ctxIds&&ctxIds.indexOf(openingHostId(e))>=0) return;
+    var eg=openingElevGeom(e);
+    if(eg){
+      /* Mută în elevație: orizontal = de-a lungul peretelui,
+         vertical = parapet (doar fereastra; ușa rămâne la pardoseală) */
+      e.offset=Math.round(Math.max(e.width/2+30,
+        Math.min(eg.wallLen-e.width/2-30,eg.og.off+dx*eg.alongU)));
+      if(e.type==="window")
+        e.sill=Math.round(Math.max(0,
+          Math.min(Math.max(0,eg.wallH-eg.height),eg.sill+dy)));
+      return;
+    }
+    var plO=PLANES[curPlane];
+    shiftEntity(e,dx*plO.u[0]+dy*plO.v[0],
+                  dx*plO.u[1]+dy*plO.v[1],ctxIds);
+    return;
+  }
   var pl=PLANES[curPlane], ep=PLANES[entPlane(e)];
   var D=[dx*pl.u[0]+dy*pl.v[0],
          dx*pl.u[1]+dy*pl.v[1],
@@ -19283,6 +20097,36 @@ function shiftEntityView(e,dx,dy,ctxIds){
 }
 function applyProjGrip(e,g,p,orig,startPt){
   restoreEnt(e,orig);
+  if(isOpening(e)&&g.kind&&g.kind.indexOf("elev")===0){
+    var eg=openingElevGeom(e);
+    if(!eg) return;
+    var dAlong=(p.x-startPt.x)*eg.alongU, dv=p.y-startPt.y;
+    var origOff=eg.og.off, origW=e.width;
+    var origSill=eg.sill, origH=eg.height;
+    function clampOff(off,w){
+      return Math.round(Math.max(w/2+30,
+        Math.min(eg.wallLen-w/2-30,off)));
+    }
+    if(g.kind==="elevMove"){
+      e.offset=clampOff(origOff+dAlong,origW);
+      if(e.type==="window")
+        e.sill=Math.round(Math.max(0,
+          Math.min(Math.max(0,eg.wallH-origH),origSill+dv)));
+    }else if(g.kind==="elevJamb"){
+      e.width=Math.round(Math.max(300,Math.min(eg.wallLen-120,
+        origW+(g.idx===1?2*dAlong:-2*dAlong))));
+      e.offset=clampOff(origOff,e.width);
+    }else if(g.kind==="elevTop"){
+      e.height=Math.round(Math.max(300,
+        Math.min(Math.max(300,eg.wallH-origSill),origH+dv)));
+    }else if(g.kind==="elevSill"){
+      /* parapetul urcă/coboară, buiandrugul rămâne: înălțimea urmează */
+      e.sill=Math.round(Math.max(0,
+        Math.min(origSill+origH-300,origSill+dv)));
+      e.height=Math.round(origH-(e.sill-origSill));
+    }
+    return;
+  }
   if(g.profile){ applyGrip(e,g,viewToProfile(e,p)); return; }
   var dx=p.x-startPt.x, dy=p.y-startPt.y;
   var pl=PLANES[curPlane], ep=PLANES[entPlane(e)];
@@ -19381,13 +20225,24 @@ function valueEditCurrent(){
     }
     return normDeg(e.rot||0);
   }
+  if(valueEdit.kind==="opOffset"){
+    var ogV=openingGeom(e); return ogV?ogV.off:(e.offset||0);
+  }
+  if(valueEdit.kind==="opSill") return e.sill==null?900:e.sill;
+  if(valueEdit.kind==="opWidth") return e.width||0;
+  if(valueEdit.kind==="opHeight")
+    return e.height||(e.type==="door"?2100:1400);
   return valueEdit.kind==="extH"?(e.extH||0):(e.base||0);
 }
 function valueEditUnit(){ return valueEdit&&valueEdit.kind==="rot"?"°":" mm"; }
 function valueEditLabel(){
   if(!valueEdit) return "Valoare (mm)";
   if(valueEdit.kind==="rot") return "Rotație (°)";
-  if(valueEdit.kind==="extH") return "Înălțime (mm)";
+  if(valueEdit.kind==="extH"||valueEdit.kind==="opHeight")
+    return "Înălțime (mm)";
+  if(valueEdit.kind==="opOffset") return "Poziție pe perete (mm)";
+  if(valueEdit.kind==="opSill") return "Parapet (mm)";
+  if(valueEdit.kind==="opWidth") return "Lățime (mm)";
   if(valueEdit.kind==="offset")
     return "Offset față "+(workOffset?workOffset.axisName:"")+" (mm)";
   var e=valueEditEnt();
@@ -19403,7 +20258,28 @@ function valueEditApply(v){
     if(e.type==="wall") rotateEntity(e,v-valueEditCurrent());
     else e.rot=normDeg(v);
   }
-  else if(valueEdit.kind==="extH") e.extH=v; else e.base=v;
+  else if(valueEdit.kind==="extH") e.extH=v;
+  else if(valueEdit.kind.indexOf("op")===0&&isOpening(e)){
+    var ogA=openingGeom(e); if(!ogA) return;
+    var sillA=e.type==="door"?0:(e.sill==null?900:e.sill);
+    var hA=e.height||(e.type==="door"?2100:1400);
+    if(valueEdit.kind==="opOffset")
+      e.offset=Math.round(Math.max(e.width/2+30,
+        Math.min(ogA.wall.len-e.width/2-30,v)));
+    else if(valueEdit.kind==="opWidth"){
+      e.width=Math.round(Math.max(300,
+        Math.min(ogA.wall.len-120,v)));
+      e.offset=Math.round(Math.max(e.width/2+30,
+        Math.min(ogA.wall.len-e.width/2-30,ogA.off)));
+    }
+    else if(valueEdit.kind==="opSill"&&e.type==="window")
+      e.sill=Math.round(Math.max(0,
+        Math.min(Math.max(0,ogA.wall.height-hA),v)));
+    else if(valueEdit.kind==="opHeight")
+      e.height=Math.round(Math.max(300,
+        Math.min(Math.max(300,ogA.wall.height-sillA),v)));
+  }
+  else e.base=v;
 }
 function openValueEdit(kind,ent){
   if(valueEdit&&valueEdit.kind===kind&&
@@ -19421,6 +20297,10 @@ function openValueEdit(kind,ent){
     kind==="rot"?"Rotația — scrie unghiul în grade, apoi ✓ · ✕ renunță · sau trage grip-ul rotund (snap la 15°)":
     kind==="extH"?"Înălțimea volumului — trage grip-ul «h» sau scrie valoarea, apoi ✓ · ✕ renunță":
     kind==="base"?"Baza volumului — trage grip-ul «bază» sau scrie valoarea, apoi ✓ · ✕ renunță":
+    kind==="opOffset"?"Poziția pe perete (centrul deschiderii de la capătul peretelui) — trage centrul în elevație sau scrie valoarea, apoi ✓ · ✕ renunță":
+    kind==="opSill"?"Parapetul ferestrei — trage grip-ul «parapet» sau centrul pe verticală, sau scrie valoarea, apoi ✓ · ✕ renunță":
+    kind==="opWidth"?"Lățimea deschiderii — trage un montant în elevație sau scrie valoarea, apoi ✓ · ✕ renunță":
+    kind==="opHeight"?"Înălțimea deschiderii — trage grip-ul «h» în elevație sau scrie valoarea, apoi ✓ · ✕ renunță":
     "Offsetul feței — scrie coordonata planului de lucru, apoi ✓ · ✕ renunță";
   draw();
 }
@@ -19446,6 +20326,10 @@ function commitValueEdit(){
   if(!isFinite(v)){
     toast(valueEdit.kind==="rot"?"Scrie un unghi în grade sau apasă ✕":
           "Scrie o valoare în mm sau apasă ✕");
+    numInput.focus(); return false;
+  }
+  if((valueEdit.kind==="opWidth"||valueEdit.kind==="opHeight")&&v<=0){
+    toast("Scrie o valoare pozitivă în mm sau apasă ✕");
     numInput.focus(); return false;
   }
   if(valueEdit.kind==="extH"&&v===0){
@@ -19870,6 +20754,10 @@ function buildScene3d(fp){
           var vf=arr[j];
           if(ed.adj.indexOf(vf.fi)>=0) continue;
           if(vDot(ra.n,vf.n)<0.999) continue;
+          /* continuitate doar la aceeași culoare: tocul la fața
+             peretelui sau alt material coplanar își păstrează
+             conturul, nu e cusătură de fațadă */
+          if(faces[vf.fi].col!==ra.col) continue;
           if(Math.abs(vf.n[0]*mx+vf.n[1]*my-vf.d)>1) continue;
           if(mx<vf.x1-1||mx>vf.x2+1||my<vf.y1-1||my>vf.y2+1) continue;
           /* fața coplanară atinge muchia din partea opusă sau o
@@ -19889,6 +20777,83 @@ function buildScene3d(fp){
     }
     return false;
   }
+  /* Cusătura coplanară: muchie în interiorul unei suprafețe continue
+     (aceeași normală, același plan, aceeași culoare de ambele părți —
+     ex. limita porțiunii comune unde fața o desenează cealaltă gazdă,
+     sau îmbinarea a două fețe de perete aliniate). În Solid nu se
+     desenează: rămân doar contururile adevărate (goluri, colțuri,
+     schimbări de material — tocul/foaia/sticla au altă culoare sau
+     alt plan, deci conturul lor rămâne). Testul: puncte la ±3 mm de
+     mijlocul muchiei, în planul feței adiacente, acoperite amândouă
+     de fețe coplanare de aceeași culoare. */
+  var planeByKey=new Map();
+  function planeKey(n,d){
+    return Math.round(n[0]*10000)+","+
+           Math.round(n[1]*10000)+","+
+           Math.round(n[2]*10000)+","+Math.round(d);
+  }
+  faces.forEach(function(f,fi){
+    var v0=f.v[0];
+    var d=f.n[0]*verts[v0*3]+f.n[1]*verts[v0*3+1]+f.n[2]*verts[v0*3+2];
+    var key=planeKey(f.n,d), arr=planeByKey.get(key);
+    if(!arr){ arr=[]; planeByKey.set(key,arr); }
+    arr.push(fi);
+  });
+  function faceCoversPoint(f,px,py,pz){
+    /* poligon convex: proiecție pe axele dominante ale normalei */
+    var ax=Math.abs(f.n[0]), ay=Math.abs(f.n[1]), az=Math.abs(f.n[2]);
+    var u=ax>=ay&&ax>=az?1:(ay>=az?0:0);
+    var v=ax>=ay&&ax>=az?2:(ay>=az?2:1);
+    var p=[px,py,pz], sign=0;
+    for(var i=0;i<f.v.length;i++){
+      var a=f.v[i], b=f.v[(i+1)%f.v.length];
+      var ex=verts[b*3+u]-verts[a*3+u];
+      var ey=verts[b*3+v]-verts[a*3+v];
+      var cross=ex*(p[v]-verts[a*3+v])-ey*(p[u]-verts[a*3+u]);
+      if(Math.abs(cross)<1e-6) continue;
+      var s=cross>0?1:-1;
+      if(!sign) sign=s;
+      else if(s!==sign) return false;
+    }
+    return true;
+  }
+  function coplanarContinues(ed){
+    var ax=verts[ed.a*3], ay=verts[ed.a*3+1], az=verts[ed.a*3+2];
+    var bx=verts[ed.b*3], by=verts[ed.b*3+1], bz=verts[ed.b*3+2];
+    var mx=(ax+bx)/2, my=(ay+by)/2, mz=(az+bz)/2;
+    var ex=bx-ax, ey=by-ay, ez=bz-az;
+    var el=Math.hypot(ex,ey,ez)||1; ex/=el; ey/=el; ez/=el;
+    for(var i=0;i<ed.adj.length;i++){
+      var ra=faces[ed.adj[i]];
+      /* direcția în planul feței, perpendiculară pe muchie */
+      var px=ra.n[1]*ez-ra.n[2]*ey;
+      var py=ra.n[2]*ex-ra.n[0]*ez;
+      var pz=ra.n[0]*ey-ra.n[1]*ex;
+      var pl=Math.hypot(px,py,pz);
+      if(pl<0.01) continue;
+      px=px/pl*3; py=py/pl*3; pz=pz/pl*3;
+      var d=ra.n[0]*mx+ra.n[1]*my+ra.n[2]*mz;
+      var covered=[false,false];
+      for(var dd=-1;dd<=1;dd++){
+        var arr=planeByKey.get(planeKey(ra.n,d+dd));
+        if(!arr) continue;
+        for(var j=0;j<arr.length;j++){
+          var cf=faces[arr[j]];
+          if(cf.col!==ra.col||vDot(cf.n,ra.n)<0.999) continue;
+          var v0=cf.v[0];
+          var cd=cf.n[0]*verts[v0*3]+cf.n[1]*verts[v0*3+1]+
+                 cf.n[2]*verts[v0*3+2];
+          if(Math.abs(cd-d)>1.5) continue;
+          if(!covered[0]&&faceCoversPoint(cf,mx+px,my+py,mz+pz))
+            covered[0]=true;
+          if(!covered[1]&&faceCoversPoint(cf,mx-px,my-py,mz-pz))
+            covered[1]=true;
+          if(covered[0]&&covered[1]) return true;
+        }
+      }
+    }
+    return false;
+  }
   edges.forEach(function(ed){
     var adj=ed.adj;
     /* muchia orizontală a plăcii: fațada rămâne continuă */
@@ -19900,13 +20865,15 @@ function buildScene3d(fp){
        sau schimbare de culoare între elemente. Restul (diagonale
        coplanare) se desenează în Solid doar ca siluetă — fețe
        adiacente cu fața/spatele spre cameră — verificat per cadru. */
-    if(adj.length<=1){ ed.always=true; return; }
-    for(var i=0;i<adj.length&&!ed.always;i++)
+    if(adj.length<=1) ed.always=true;
+    else for(var i=0;i<adj.length&&!ed.always;i++)
       for(var j=i+1;j<adj.length;j++){
         var ra=faces[adj[i]], rb=faces[adj[j]];
         if(vDot(ra.n,rb.n)<0.86||
            (ra.id!==rb.id&&ra.col!==rb.col)){ ed.always=true; break; }
       }
+    if(ed.always&&!ed.slabHoriz&&!ed.facadeSupp)
+      ed.seamSupp=coplanarContinues(ed);
   });
   return {fp:fp,verts:new Float64Array(verts),faces:faces,edges:edges,
     sketch:sketch,gridSegs:gridSegs,bb:bb,gx2:gx2,gy2:gy2,
@@ -19919,8 +20886,414 @@ function scene3d(){
   scene3dCache=buildScene3d(fp);
   return scene3dCache;
 }
+/* ---------- randare 3D cu depth-buffer (WebGL) ----------
+   Painter-ul pe centroid rupea pereții la deschideri: placa mare
+   (centroid aproape de cameră) se desena peste banda de parapet de
+   sub fereastră, foaia ușii ieșea prin peretele din față, colțurile
+   aveau trepte — geometria era etanșă, ordinea de desenare nu.
+   Aici fețele și muchiile trec prin z-buffer adevărat: ce e în spate
+   e acoperit pixel cu pixel, indiferent de mărimea feței. Aceeași
+   scenă cu cache, aceleași culori/umbrire/clasificare de muchii;
+   textele schițelor, etichetele axelor și cotele de măsură rămân
+   2D deasupra. Fără WebGL (sau la tipărire peste limita GPU) se
+   cade pe painter-ul vechi, neschimbat. */
+var gl3d=null, gl3dFailed=false;
+function gl3dInit(){
+  if(gl3d||gl3dFailed) return gl3d;
+  try{
+    var canvas=document.createElement("canvas");
+    var gl=canvas.getContext("webgl",{alpha:false,antialias:true,
+      depth:true,stencil:false,preserveDrawingBuffer:false})||
+      canvas.getContext("experimental-webgl",{alpha:false,
+      antialias:true,depth:true});
+    if(!gl){ gl3dFailed=true; return null; }
+    canvas.addEventListener("webglcontextlost",function(ev){
+      ev.preventDefault(); gl3d=null; gl3dFailed=true;
+    });
+    function shader(type,src){
+      var s=gl.createShader(type);
+      gl.shaderSource(s,src); gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))
+        throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    var prog=gl.createProgram();
+    gl.attachShader(prog,shader(gl.VERTEX_SHADER,[
+      "attribute vec3 aPos; attribute vec3 aNor;",
+      "attribute vec4 aCol; attribute vec2 aMisc;",
+      "uniform mat4 uMvp; uniform vec3 uLight;",
+      "uniform vec2 uShade; uniform vec3 uCamDir; uniform vec3 uEye;",
+      "uniform float uPersp; uniform float uFlat;",
+      "varying vec4 vCol;",
+      "void main(){",
+      " vec3 pos=aPos;",
+      " vec3 toCam=uPersp>0.5?normalize(uEye-pos):uCamDir;",
+      " pos+=toCam*aMisc.x;",
+      " gl_Position=uMvp*vec4(pos,1.0);",
+      " float sh=uFlat>0.5?1.0:",
+      "   uShade.x+uShade.y*max(0.0,dot(aNor,uLight));",
+      " vec3 rgb=aCol.rgb*sh;",
+      " if(aMisc.y>0.5) rgb=mix(rgb,vec3(0.176,0.831,0.831),0.5);",
+      " vCol=vec4(rgb,aCol.a);",
+      "}"].join("\n")));
+    gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,[
+      "precision mediump float; varying vec4 vCol;",
+      "void main(){ gl_FragColor=vCol; }"].join("\n")));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))
+      throw new Error(gl.getProgramInfoLog(prog));
+    gl3d={canvas:canvas,gl:gl,prog:prog,buf:gl.createBuffer(),
+      maxSize:Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)||4096,
+                       8192),
+      aPos:gl.getAttribLocation(prog,"aPos"),
+      aNor:gl.getAttribLocation(prog,"aNor"),
+      aCol:gl.getAttribLocation(prog,"aCol"),
+      aMisc:gl.getAttribLocation(prog,"aMisc"),
+      uMvp:gl.getUniformLocation(prog,"uMvp"),
+      uLight:gl.getUniformLocation(prog,"uLight"),
+      uShade:gl.getUniformLocation(prog,"uShade"),
+      uCamDir:gl.getUniformLocation(prog,"uCamDir"),
+      uEye:gl.getUniformLocation(prog,"uEye"),
+      uPersp:gl.getUniformLocation(prog,"uPersp"),
+      uFlat:gl.getUniformLocation(prog,"uFlat")};
+  }catch(err){ gl3d=null; gl3dFailed=true; }
+  return gl3d;
+}
+function render3dGL(c,w,h,po,walkMode){
+  var G=gl3dInit();
+  if(!G) return false;
+  var k=po?po.k:effectiveDpr();
+  var pw=Math.max(1,Math.round(w*k)), ph=Math.max(1,Math.round(h*k));
+  if(pw>G.maxSize||ph>G.maxSize) return false;
+  var sc=scene3d(), verts=sc.verts, nv=verts.length/3;
+  var faces=sc.faces, nf=faces.length, i, j;
+  var lightTheme=isLightTheme();
+  var light, shadeA, shadeB, basis=null, eye=null, focal=0;
+  var selSet={};
+  if(walkMode){
+    basis=walkBasis(); eye=[walk.x,walk.y,walk.z];
+    light=vNorm([-0.35,-0.25,0.9]);
+    shadeA=lightTheme?0.72:0.52; shadeB=lightTheme?0.28:0.48;
+  }else{
+    basis=camBasis(cam3d.az,cam3d.el);
+    light=vNorm([
+      basis.n[0]*0.75+basis.up[0]*0.55-basis.r[0]*0.35,
+      basis.n[1]*0.75+basis.up[1]*0.55-basis.r[1]*0.35,
+      basis.n[2]*0.75+basis.up[2]*0.55-basis.r[2]*0.35]);
+    shadeA=lightTheme?0.62:0.30; shadeB=lightTheme?0.38:0.70;
+    if(!po) selectedIds.forEach(function(id){ selSet[id]=1; });
+  }
+  var fast=orbitFast&&!po&&!walkMode;
+  /* vizibilitatea fețelor, ca la painter: orbit = normala spre
+     cameră; interior = ochiul pe partea normalei + plafon ascuns */
+  var faceVis=growU8(faceFront3d,nf); faceFront3d=faceVis;
+  var walkIdx=walkMode?levelIndexOf(walk.levelId):0;
+  var faceDepth=new Float32Array(nf), faceShade=new Float32Array(nf);
+  for(i=0;i<nf;i++){
+    var f=faces[i]; faceVis[i]=0;
+    var ld=f.n[0]*light[0]+f.n[1]*light[1]+f.n[2]*light[2];
+    faceShade[i]=shadeA+shadeB*Math.max(0,ld);
+    if(walkMode){
+      var ent=sc.entById[f.id];
+      if(walkHideAbove&&ent){
+        if(levelIndexOf(entLevelId(ent))>walkIdx) continue;
+        if(ent.type==="object"&&isRoofKind(ent.kind)&&
+           entLevelId(ent)===walk.levelId) continue;
+      }
+      var v0=f.v[0];
+      var side=f.n[0]*(eye[0]-verts[v0*3])+
+               f.n[1]*(eye[1]-verts[v0*3+1])+
+               f.n[2]*(eye[2]-verts[v0*3+2]);
+      if(side<=1) continue;
+      var depW=0, anyNear=false;
+      for(j=0;j<f.v.length;j++){
+        var viW=f.v[j];
+        var czW=(verts[viW*3]-eye[0])*basis.f[0]+
+                (verts[viW*3+1]-eye[1])*basis.f[1]+
+                (verts[viW*3+2]-eye[2])*basis.f[2];
+        depW+=czW/f.v.length;
+        if(czW>60) anyNear=true;
+      }
+      if(!anyNear) continue;
+      faceDepth[i]=depW-f.bias;
+    }else{
+      if((f.n[0]*basis.n[0]+f.n[1]*basis.n[1]+
+          f.n[2]*basis.n[2])<=0.001) continue;
+      var depO=f.bias;
+      for(j=0;j<f.v.length;j++){
+        var viO=f.v[j];
+        depO+=((verts[viO*3]-cam3d.tx)*basis.n[0]+
+               (verts[viO*3+1]-cam3d.ty)*basis.n[1]+
+               (verts[viO*3+2]-cam3d.tz)*basis.n[2])/f.v.length;
+      }
+      faceDepth[i]=depO;
+    }
+    faceVis[i]=1;
+  }
+  /* soup de triunghiuri: opace întâi, transparente sortate
+     departe→aproape (sticla), linii la sfârșit, toate cu test de
+     adâncime; muchiile primesc bias +2 spre cameră, ca înainte */
+  var opaque=[], transp=[], lines=[], selEdges=[];
+  function pushVert(arr,vi,n,r,g,b,a,bias,sel){
+    arr.push(verts[vi*3],verts[vi*3+1],verts[vi*3+2],
+      n[0],n[1],n[2],r/255,g/255,b/255,a,bias,sel?1:0);
+  }
+  var facesDrawn=0;
+  if(disp3d!=="wire") for(i=0;i<nf;i++){
+    if(!faceVis[i]) continue;
+    var f2=faces[i], sel=!!selSet[f2.id];
+    var target=f2.alpha===1?opaque:null;
+    if(!target){ target=[]; transp.push({depth:faceDepth[i],data:target}); }
+    for(j=1;j+1<f2.v.length;j++){
+      pushVert(target,f2.v[0],f2.n,f2.r,f2.g,f2.b,f2.alpha,f2.bias,sel);
+      pushVert(target,f2.v[j],f2.n,f2.r,f2.g,f2.b,f2.alpha,f2.bias,sel);
+      pushVert(target,f2.v[j+1],f2.n,f2.r,f2.g,f2.b,f2.alpha,f2.bias,sel);
+    }
+    facesDrawn++;
+  }
+  PERF.faces3d+=facesDrawn;
+  transp.sort(function(a,b){
+    return walkMode?b.depth-a.depth:a.depth-b.depth;
+  });
+  function pushSeg(a,b,col,bias){
+    pushVert(lines,a,[0,0,0],col[0],col[1],col[2],col[3],bias,false);
+    pushVert(lines,b,[0,0,0],col[0],col[1],col[2],col[3],bias,false);
+  }
+  function edgeCol(shade,alpha){
+    if(disp3d==="wire")
+      return lightTheme?[17,19,21,Math.max(alpha,0.85)*0.72]
+                       :[255,255,255,Math.max(alpha,0.85)*0.72];
+    if(lightTheme) return [17,19,21,0.45*alpha];
+    return shade>0.55?[0,0,0,0.55*alpha]:[255,255,255,0.32*alpha];
+  }
+  var edgesDrawn=0;
+  if(disp3d==="mesh"){
+    if(!fast) for(i=0;i<nf;i++){
+      if(!faceVis[i]) continue;
+      var fm=faces[i], colM=selSet[fm.id]?[45,212,212,1]
+        :edgeCol(faceShade[i],fm.alpha);
+      for(j=0;j<fm.v.length;j++)
+        pushSeg(fm.v[j],fm.v[(j+1)%fm.v.length],colM,fm.bias+2);
+      edgesDrawn++;
+    }
+  }else if(!(fast&&disp3d==="solid")){
+    for(var ei=0;ei<sc.edges.length;ei++){
+      var ed=sc.edges[ei], adj=ed.adj;
+      var anyFront=false, anyBack=false;
+      var biasE=-1e18, shadeE=-1e18, alphaE=-1e18, selE=0;
+      for(j=0;j<adj.length;j++){
+        var fi=adj[j];
+        if(faceVis[fi]){
+          anyFront=true;
+          if(faces[fi].bias>biasE) biasE=faces[fi].bias;
+          if(faceShade[fi]>shadeE) shadeE=faceShade[fi];
+          if(faces[fi].alpha>alphaE) alphaE=faces[fi].alpha;
+          if(selSet[faces[fi].id]) selE=1;
+        }else anyBack=true;
+      }
+      if(!anyFront) continue;
+      if(disp3d==="solid"){
+        if(ed.slabHoriz||ed.facadeSupp||ed.seamSupp) continue;
+        if(!ed.always&&!anyBack) continue;
+      }
+      if(selE&&!walkMode&&disp3d!=="wire") selEdges.push(ed);
+      else pushSeg(ed.a,ed.b,
+        selE?[45,212,212,1]:edgeCol(shadeE,alphaE),biasE+2);
+      edgesDrawn++;
+    }
+  }
+  PERF.edges3d+=edgesDrawn;
+  var sketchTexts=[];
+  if(!walkMode){
+    if(gridOn){
+      var gridCols=[parseHexRgb(CV_GRID).concat(1),
+        lightTheme?[6,145,160,0.75]:[45,212,212,0.75],
+        [160,160,160,0.6],
+        lightTheme?[17,19,21,0.75]:[255,255,255,0.75]];
+      sc.gridSegs.forEach(function(gsg){
+        pushSeg(gsg.a,gsg.b,gridCols[gsg.kind],0);
+      });
+    }
+    sc.sketch.forEach(function(sk){
+      var entS=sc.entById[sk.id];
+      if(sk.text){ sketchTexts.push({sk:sk,ent:entS}); return; }
+      var rgbS=parseHexRgb(entColor(entS));
+      pushSeg(sk.a,sk.b,[rgbS[0],rgbS[1],rgbS[2],0.9],0);
+    });
+  }
+  /* matricea de proiecție: orbit ortografic (adâncimea din bbox),
+     interior perspectiv cu near 60, ca la painter */
+  var mvp=new Float32Array(16), hw=w/2, hh=h/2;
+  if(walkMode){
+    focal=hh/Math.tan(walkFovDeg*Math.PI/360);
+    var near=60, far=300000;
+    var A=(far+near)/(far-near), B=-2*far*near/(far-near);
+    var r=basis.r, up=basis.up, fw=basis.f;
+    /* rânduri: x=cx*focal/hw, y=cy*focal/hh, z=A*cz+B, w=cz */
+    mvp[0]=r[0]*focal/hw; mvp[4]=r[1]*focal/hw; mvp[8]=r[2]*focal/hw;
+    mvp[12]=-(r[0]*eye[0]+r[1]*eye[1]+r[2]*eye[2])*focal/hw;
+    mvp[1]=up[0]*focal/hh; mvp[5]=up[1]*focal/hh; mvp[9]=up[2]*focal/hh;
+    mvp[13]=-(up[0]*eye[0]+up[1]*eye[1]+up[2]*eye[2])*focal/hh;
+    mvp[2]=A*fw[0]; mvp[6]=A*fw[1]; mvp[10]=A*fw[2];
+    mvp[14]=B-A*(fw[0]*eye[0]+fw[1]*eye[1]+fw[2]*eye[2]);
+    mvp[3]=fw[0]; mvp[7]=fw[1]; mvp[11]=fw[2];
+    mvp[15]=-(fw[0]*eye[0]+fw[1]*eye[1]+fw[2]*eye[2]);
+  }else{
+    var bb=sc.bb, dMin=1e18, dMax=-1e18;
+    [bb.x1,bb.x2].forEach(function(x){ [bb.y1,bb.y2].forEach(function(y){
+      [bb.z1,bb.z2].forEach(function(z){
+        var d=(x-cam3d.tx)*basis.n[0]+(y-cam3d.ty)*basis.n[1]+
+              (z-cam3d.tz)*basis.n[2];
+        if(d<dMin)dMin=d; if(d>dMax)dMax=d;
+      });
+    }); });
+    dMin-=300; dMax+=300;
+    if(dMax-dMin<1){ dMax=dMin+1; }
+    var rr=basis.r, uu=basis.up, nn=basis.n, s=cam3d.scale;
+    var zA=-2/(dMax-dMin), zB=1+2*dMin/(dMax-dMin);
+    mvp[0]=rr[0]*s/hw; mvp[4]=rr[1]*s/hw; mvp[8]=rr[2]*s/hw;
+    mvp[12]=-(rr[0]*cam3d.tx+rr[1]*cam3d.ty+rr[2]*cam3d.tz)*s/hw;
+    mvp[1]=uu[0]*s/hh; mvp[5]=uu[1]*s/hh; mvp[9]=uu[2]*s/hh;
+    mvp[13]=-(uu[0]*cam3d.tx+uu[1]*cam3d.ty+uu[2]*cam3d.tz)*s/hh;
+    mvp[2]=zA*nn[0]; mvp[6]=zA*nn[1]; mvp[10]=zA*nn[2];
+    mvp[14]=zB-zA*(nn[0]*cam3d.tx+nn[1]*cam3d.ty+nn[2]*cam3d.tz);
+    mvp[15]=1;
+  }
+  var gl=G.gl;
+  if(G.canvas.width!==pw||G.canvas.height!==ph){
+    G.canvas.width=pw; G.canvas.height=ph;
+  }
+  gl.viewport(0,0,pw,ph);
+  var bg=parseHexRgb(CV_BG);
+  gl.clearColor(bg[0]/255,bg[1]/255,bg[2]/255,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(G.prog);
+  gl.uniformMatrix4fv(G.uMvp,false,mvp);
+  gl.uniform3fv(G.uLight,light);
+  gl.uniform2f(G.uShade,shadeA,shadeB);
+  gl.uniform3fv(G.uCamDir,walkMode?[0,0,1]:basis.n);
+  gl.uniform3fv(G.uEye,walkMode?eye:[0,0,0]);
+  gl.uniform1f(G.uPersp,walkMode?1:0);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);
+  var stride=12*4;
+  gl.enableVertexAttribArray(G.aPos);
+  gl.vertexAttribPointer(G.aPos,3,gl.FLOAT,false,stride,0);
+  gl.enableVertexAttribArray(G.aNor);
+  gl.vertexAttribPointer(G.aNor,3,gl.FLOAT,false,stride,12);
+  gl.enableVertexAttribArray(G.aCol);
+  gl.vertexAttribPointer(G.aCol,4,gl.FLOAT,false,stride,24);
+  gl.enableVertexAttribArray(G.aMisc);
+  gl.vertexAttribPointer(G.aMisc,2,gl.FLOAT,false,stride,40);
+  function drawSoup(arr,mode,flat,depthWrite){
+    if(!arr.length) return;
+    gl.uniform1f(G.uFlat,flat?1:0);
+    gl.depthMask(depthWrite);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),
+      gl.DYNAMIC_DRAW);
+    gl.drawArrays(mode,0,arr.length/12);
+  }
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1,1);
+  drawSoup(opaque,gl.TRIANGLES,false,true);
+  transp.forEach(function(t){
+    drawSoup(t.data,gl.TRIANGLES,false,false);
+  });
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  drawSoup(lines,gl.LINES,true,false);
+  gl.depthMask(true);
+  /* compunere pe canvasul 2D, în aceeași transformare ca painter-ul */
+  if(po){
+    c.setTransform(po.k,0,0,po.k,0,0);
+  }else{
+    var dpr=effectiveDpr();
+    c.setTransform(1,0,0,1,0,0);
+    c.fillStyle=CV_BG; c.fillRect(0,0,c.canvas.width,c.canvas.height);
+    c.setTransform(dpr,0,0,dpr,0,0);
+  }
+  c.drawImage(G.canvas,0,0,w,h);
+  /* suprapuneri 2D: texte schiță, muchii selectate (grosime 2),
+     cote de măsură, etichete axe — ca la painter, deasupra */
+  if(!walkMode&&!po){
+    proj3dX=growF32(proj3dX,nv); proj3dY=growF32(proj3dY,nv);
+    proj3dD=growF32(proj3dD,nv);
+    for(i=0;i<nv;i++){
+      var dx=verts[i*3]-cam3d.tx, dy=verts[i*3+1]-cam3d.ty,
+          dz=verts[i*3+2]-cam3d.tz;
+      proj3dX[i]=hw+(dx*basis.r[0]+dy*basis.r[1]+dz*basis.r[2])*
+        cam3d.scale;
+      proj3dY[i]=hh-(dx*basis.up[0]+dy*basis.up[1]+dz*basis.up[2])*
+        cam3d.scale;
+      proj3dD[i]=dx*basis.n[0]+dy*basis.n[1]+dz*basis.n[2];
+    }
+    PERF.verts3d+=nv;
+    if(!fast){
+      faces3dScreen=[];
+      for(i=0;i<nf;i++)
+        if(faceVis[i])
+          faces3dScreen.push({id:faces[i].id,fi:i,depth:faceDepth[i]});
+    }
+    sketchTexts.forEach(function(st){
+      c.globalAlpha=1;
+      c.fillStyle=entColor(st.ent);
+      c.font="600 "+Math.max(10,Math.min(44,st.sk.h*cam3d.scale))+
+             "px system-ui";
+      c.fillText(st.sk.str,proj3dX[st.sk.v],proj3dY[st.sk.v]);
+    });
+    if(selEdges.length){
+      c.globalAlpha=1; c.strokeStyle=TURQ; c.lineWidth=2;
+      c.setLineDash([]); c.beginPath();
+      selEdges.forEach(function(ed){
+        c.moveTo(proj3dX[ed.a],proj3dY[ed.a]);
+        c.lineTo(proj3dX[ed.b],proj3dY[ed.b]);
+      });
+      c.stroke();
+    }
+    drawMeasureOverlays3d(c,w,h);
+    if(gridOn){
+      c.save();
+      c.font="700 12px system-ui";
+      var ax=project3({x:sc.gx2,y:0,z:0},w,h);
+      c.fillStyle=TURQ; c.fillText("X",ax.x-4,ax.y-6);
+      var ay=project3({x:0,y:sc.gy2,z:0},w,h);
+      c.fillStyle=isLightTheme()?"#59626a":"#b5b5b5";
+      c.fillText("Y",ay.x+5,ay.y-4);
+      var azp=project3({x:0,y:0,z:Math.max(sc.bb.z2,sc.gstep)},w,h);
+      c.fillStyle=INK; c.fillText("Z",azp.x+6,azp.y+4);
+      c.restore();
+    }
+    var coordsTxt="3D · orbit "+
+      Math.round(cam3d.az*180/Math.PI)+"° / "+
+      Math.round(cam3d.el*180/Math.PI)+"°";
+    var coordsEl=document.getElementById("coords");
+    if(coordsEl.textContent!==coordsTxt)
+      coordsEl.textContent=coordsTxt;
+    if(viewPanelOpen) drawCube();
+  }
+  if(walkMode){
+    faces3dScreen=[];
+    var lv=levelById(walk.levelId);
+    var wTxt="Interior · "+(lv?lv.name:"")+" · ochi "+
+      fmtCota(walk.z)+" · zoom "+walkZoomTxt()+
+      " · X "+Math.round(walk.x)+" Y "+Math.round(walk.y);
+    var wEl=document.getElementById("coords");
+    if(wEl&&wEl.textContent!==wTxt) wEl.textContent=wTxt;
+  }
+  c.globalAlpha=1;
+  return true;
+}
 function render3d(c,w,h,po){
-  if(walk&&!po){ renderWalk(c,w,h); return; }
+  if(walk&&!po){
+    if(render3dGL(c,w,h,null,true)) return;
+    renderWalkPainter(c,w,h); return;
+  }
+  if(render3dGL(c,w,h,po,false)) return;
+  render3dPainter(c,w,h,po);
+}
+function render3dPainter(c,w,h,po){
+  if(walk&&!po){ renderWalkPainter(c,w,h); return; }
   if(po){
     /* randare pentru tipărire/export: canvas separat, unități logice
        (w×h) scalate cu po.k în pixeli reali; culorile vin din paleta
@@ -20034,7 +21407,7 @@ function render3d(c,w,h,po){
       }
       if(!anyFront) continue;
       if(disp3d==="solid"){
-        if(ed.slabHoriz||ed.facadeSupp) continue;
+        if(ed.slabHoriz||ed.facadeSupp||ed.seamSupp) continue;
         if(!ed.always&&!anyBack) continue;  /* diagonală coplanară */
       }
       edgeShade3d[ei]=shadeE; edgeAlpha3d[ei]=alphaE;
@@ -20391,7 +21764,7 @@ function stopWalkMove(){
   if(knob) knob.style.transform="";
 }
 var walkCamX=null,walkCamY=null,walkCamZ=null;
-function renderWalk(c,w,h){
+function renderWalkPainter(c,w,h){
   var d=effectiveDpr();
   c.setTransform(1,0,0,1,0,0);
   c.fillStyle=CV_BG; c.fillRect(0,0,c.canvas.width,c.canvas.height);
@@ -20451,7 +21824,7 @@ function renderWalk(c,w,h){
       if(!anyVis) continue;
       if(czA[ed.a]<=60&&czA[ed.b]<=60) continue;
       if(disp3d==="solid"){
-        if(ed.slabHoriz||ed.facadeSupp) continue;
+        if(ed.slabHoriz||ed.facadeSupp||ed.seamSupp) continue;
         if(!ed.always&&!anyBack) continue;
       }
       items.push({kind:3,idx:i,
@@ -22999,6 +24372,8 @@ window.__cad={
   shiftEntityAxis:shiftEntityAxis,
   /* Cameră + obiecte semantice */
   isSemantic:isSemantic, roomGeom:roomGeom, openingGeom:openingGeom,
+  openingFrameGeom:openingFrameGeom, openingFrameText:openingFrameText,
+  openingElevGeom:openingElevGeom, openingElevText:openingElevText,
   symbolOfEntity:symbolOfEntity, semanticFaces:semanticFaces,
   semanticVolume:semanticVolume, semanticSummary:semanticSummary,
   findWallAt:findWallAt, startPlace:startPlace, placeSemantic:placeSemantic,
