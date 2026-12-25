@@ -1749,7 +1749,8 @@ function dimLabel(e,len){
     val=da.toFixed(prec)+"°";
   }else{
     var vs=(e.valScale>0&&isFinite(e.valScale))?e.valScale:1;
-    val=(len*vs).toFixed(prec);
+    var measuredLen=e.dimKind==="diameter"?len*2:len;
+    val=(measuredLen*vs).toFixed(prec);
   }
   if(e.textOverride)
     return e.textOverride.indexOf("<>")>=0?
@@ -19585,6 +19586,12 @@ var DWG_VERSIONS={AC1006:"R10",AC1009:"R11/R12",AC1012:"R13",AC1014:"R14",
   AC1027:"R2013",AC1032:"R2018"};
 var DWG_GLUE_URL="https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.10.0/wasm/libredwg-web.js";
 var DWG_WASM_DIR="https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.10.0/wasm/";
+var DWG_GLUE_FALLBACKS=[
+  "https://unpkg.com/@mlightcad/libredwg-web@0.10.0/wasm/libredwg-web.js"
+];
+var DWG_WASM_FALLBACKS=[
+  "https://unpkg.com/@mlightcad/libredwg-web@0.10.0/wasm/"
+];
 var DWG_TIMEOUT_MS=180000;
 var dwgWorker=null, dwgJob=null, dwgMainModPromise=null;
 function dwgVersionOf(buf){
@@ -19655,10 +19662,21 @@ var DWG_WORKER_SRC=[
 "  try{",
 "    if(!mod){",
 "      self.postMessage({stage:'loading'});",
-"      var glue=await import(d.glueUrl);",
-"      mod=await glue.default({",
-"        locateFile:function(f){ return d.wasmDir+f; },",
-"        print:function(){}, printErr:function(){} });",
+"      var lastLoadError=null;",
+"      for(var i=0;i<d.glueUrls.length;i++){",
+"        try{",
+"          var glue=await import(d.glueUrls[i]);",
+"          var wasmDir=d.wasmDirs[i];",
+"          mod=await glue.default({",
+"            locateFile:function(f){ return wasmDir+f; },",
+"            print:function(){}, printErr:function(){} });",
+"          break;",
+"        }catch(loadErr){",
+"          lastLoadError=loadErr;",
+"          mod=null;",
+"        }",
+"      }",
+"      if(!mod) throw lastLoadError||new Error('load-error: CDN unavailable');",
 "    }",
 "    self.postMessage({stage:'converting'});",
 "    mod.FS.writeFile('input.dwg',new Uint8Array(d.buf));",
@@ -19736,7 +19754,11 @@ function dwgConvertWorker(job,buf){
         fail(new Error("load-error: "+d.message),true);
     };
     var copy=buf.slice(0);
-    worker.postMessage({buf:copy,glueUrl:DWG_GLUE_URL,wasmDir:DWG_WASM_DIR},[copy]);
+    worker.postMessage({
+      buf:copy,
+      glueUrls:[DWG_GLUE_URL].concat(DWG_GLUE_FALLBACKS),
+      wasmDirs:[DWG_WASM_DIR].concat(DWG_WASM_FALLBACKS)
+    },[copy]);
   });
 }
 function dwgConvertMain(job,buf){
@@ -19744,11 +19766,21 @@ function dwgConvertMain(job,buf){
      (interfața îngheață pe durata ei, dar desenul se deschide) */
   dwgStage(job,"Se încarcă convertorul DWG…");
   if(!dwgMainModPromise){
-    dwgMainModPromise=import(DWG_GLUE_URL).then(function(glue){
-      return glue.default({
-        locateFile:function(f){ return DWG_WASM_DIR+f; },
-        print:function(){}, printErr:function(){}});
-    });
+    var glueUrls=[DWG_GLUE_URL].concat(DWG_GLUE_FALLBACKS);
+    var wasmDirs=[DWG_WASM_DIR].concat(DWG_WASM_FALLBACKS);
+    dwgMainModPromise=(function loadAt(i){
+      if(i>=glueUrls.length)
+        return Promise.reject(new Error("Failed to load LibreDWG (all CDN fallbacks unavailable)"));
+      var wasmDir=wasmDirs[i];
+      return import(glueUrls[i]).then(function(glue){
+        return glue.default({
+          locateFile:function(f){ return wasmDir+f; },
+          print:function(){}, printErr:function(){}});
+      }).catch(function(err){
+        if(i+1<glueUrls.length) return loadAt(i+1);
+        throw err;
+      });
+    })(0);
     dwgMainModPromise.catch(function(){ dwgMainModPromise=null; });
   }
   var loadTimeout=new Promise(function(_,reject){
@@ -21320,8 +21352,16 @@ function importDXF(txt,opts){
   });
   importLtMap=complexLt; /* propsFromDXF: linie de bază, fără simboluri */
   /* scara spre mm după unitățile desenului (editorul lucrează în mm) */
-  var UNIT_MM={1:25.4,2:304.8,4:1,5:10,6:1000,7:1000000,8:0.0254,9:0.001,10:914.4};
-  var UNIT_NAME={1:"inch",2:"picioare",5:"cm",6:"m",7:"km",8:"miimi de inch",9:"mi",10:"yarzi"};
+  var UNIT_MM={
+    0:1,1:25.4,2:304.8,3:1609344,4:1,5:10,6:1000,7:1000000,
+    8:0.0000254,9:0.0254,10:914.4,11:1e-10,12:1e-9,13:1e-6,
+    14:100,15:10000,16:100000,17:1e9,18:149597870700000,
+    19:9460730472580800000,20:30856775814913673000
+  };
+  var UNIT_NAME={1:"inch",2:"picioare",3:"mile",5:"cm",6:"m",7:"km",
+    8:"microinch",9:"mil",10:"yarzi",11:"angstrom",12:"nanometri",
+    13:"micrometri",14:"decimetri",15:"decametri",16:"hectometri",
+    17:"gigametri",18:"unități astronomice",19:"ani lumină",20:"parseci"};
   var unitScale=UNIT_MM[insunits]||1;
   var newLayers={}, newEntities=[], skipped={}, paperSkipped=0, insertCount=0;
   var idiag={label:label,insunits:insunits,unitScale:unitScale,types:{},
@@ -21348,7 +21388,6 @@ function importDXF(txt,opts){
   var layerCanon={};
   function ensureLayer(name){
     name=(name||"0").trim()||"0";
-    if(name==="0") name="Pereți";
     var key=name.toLowerCase();
     if(layerCanon[key]) return layerCanon[key];
     if(!newLayers[name])
@@ -21390,7 +21429,6 @@ function importDXF(txt,opts){
     if(raw==null) return null;
     var name=String(raw).trim();
     if(!name) return null;
-    if(name==="0") return "Pereți";
     return layerCanon[name.toLowerCase()]||name;
   }
   var clayerCanon=canonLayerName(clayerName);
@@ -21703,7 +21741,10 @@ function importDXF(txt,opts){
           mseg.pairs.forEach(function(pr){
             if(pr[0]===3||pr[0]===1) rawText+=String(pr[1]);
           });
-        }else rawText=(d[1]||[""])[0];
+        }else{
+          rawText=(d[3]||[]).map(function(x){ return String(x); }).join("")+
+            (d[1]||[""])[0];
+        }
         var t=cleanDxfText(rawText,isMText);
         var hRaw=parseFloat(segFirst(tseg,40)||
           (d[40]||["0"])[0])||0;
@@ -21715,16 +21756,17 @@ function importDXF(txt,opts){
           if(isMText){
             /* MTEXT: inserarea e WCS, ancora e attachment point
                (71), direcția e vectorul 11/21/31 când există;
-               altfel rotația cod 50, în grade în fișierele reale
-               (referința DXF spune greșit radiani) */
+               altfel rotația cod 50 este în radiani conform DXF */
             var mp=segPoint(mseg,10)||
               {x:numC(10,0),y:numC(20,0),z:numC(30,0)};
             var mloc=wcsToLocal(tplane,mp);
             insPt={pt:mloc.pt,base:mloc.base,plane:tplane,basis:tbasis};
-            var attach=parseInt(segFirst(mseg,71)||"1",10)||1;
+            var attach=parseInt(segFirst(mseg,71)||(d[71]||["1"])[0],10)||1;
             alignH=["left","center","right"][(attach-1)%3];
             alignV=attach<=3?"top":attach<=6?"middle":"bottom";
             var dirV=segPoint(mseg,11);
+            if(!dirV&&d[11]&&d[21])
+              dirV={x:numC(11,0),y:numC(21,0),z:numC(31,0)};
             if(dirV&&(Math.abs(dirV.x)>1e-12||
                       Math.abs(dirV.y)>1e-12||
                       Math.abs(dirV.z)>1e-12)){
@@ -21735,8 +21777,8 @@ function importDXF(txt,opts){
                 180/Math.PI;
               idiag.mtextDirection++;
             }else{
-              var mrot=parseFloat(segFirst(mseg,50)||"0")||0;
-              rotDeg=localAngleFromOcs(mrot,tplane,tbasis)*180/Math.PI;
+              var mrot=parseFloat(segFirst(mseg,50)||(d[50]||["0"])[0])||0;
+              rotDeg=localAngleFromOcs(mrot*180/Math.PI,tplane,tbasis)*180/Math.PI;
             }
           }else{
             /* TEXT/ATTRIB: punctele sunt OCS; la justificare nenulă
@@ -21748,7 +21790,10 @@ function importDXF(txt,opts){
               (d[cur.type==="ATTRIB"?74:73]||["0"])[0],10)||0;
             if(hJust===1) alignH="center";
             else if(hJust===2) alignH="right";
-            else if(hJust===4){ alignH="center"; alignV="middle"; }
+            else if(hJust===3||hJust===4||hJust===5){
+              alignH="center";
+              if(hJust===4) alignV="middle";
+            }
             if(alignV!=="middle")
               alignV=vJust===1?"bottom":vJust===2?"middle":
                 vJust===3?"top":"baseline";
@@ -21780,7 +21825,7 @@ function importDXF(txt,opts){
           addEnt(te);
         }
       }
-      else if(cur.type==="DIMENSION"&&d[13]&&d[14]){
+      else if(cur.type==="DIMENSION"){
         idiag.dimTotal++;
         var dimType70=(parseInt((d[70]||["0"])[0],10)||0)&7;
         idiag.dimTypes[dimType70]=(idiag.dimTypes[dimType70]||0)+1;
@@ -21793,14 +21838,24 @@ function importDXF(txt,opts){
              Math.abs(parseFloat((d[pr[1]]||["0"])[0])||0)<1e-9)
             idiag.dimOriginPts++;
         });
-        var da={x:numC(13,0),y:numC(23,0),z:numC(33,0)};
-        var db={x:numC(14,0),y:numC(24,0),z:numC(34,0)};
         var dn=extrusionN(), dbasis=ocsBasis(dn);
+        var da=d[13]?{x:numC(13,0),y:numC(23,0),z:numC(33,0)}:
+          (d[10]?wcsOfOcs(
+            {x:numC(10,0),y:numC(20,0),z:numC(30,0)},dbasis):null);
+        var db=d[14]?{x:numC(14,0),y:numC(24,0),z:numC(34,0)}:
+          (d[15]?{x:numC(15,0),y:numC(25,0),z:numC(35,0)}:null);
+        if(!da&&!d[10]){ countSkipped("DIMENSION (origine lipsă)"); cur=null; return; }
+        if(!da) da={x:numC(10,0),y:numC(20,0),z:numC(30,0)};
+        if(!db){
+          db=d[11]?wcsOfOcs(
+            {x:numC(11,0),y:numC(21,0),z:numC(31,0)},dbasis):
+            {x:da.x,y:da.y,z:da.z};
+        }
         var dplane=(d[210]||d[220]||d[230])?
           planeFromNormal(dn):planeForWcsPts([da,db]);
         var d1=wcsToLocal(dplane,da), d2=wcsToLocal(dplane,db);
         var doff=d[10]?wcsToLocal(dplane,
-          {x:numC(10,0),y:numC(20,0),z:numC(30,0)}).pt:d1.pt;
+          wcsOfOcs({x:numC(10,0),y:numC(20,0),z:numC(30,0)},dbasis)).pt:d1.pt;
         var dent2=setPlaneBase({id:nid(),type:"dimension",
           p1:d1.pt,p2:d2.pt,off:doff,layer:"Cote"},
           {plane:dplane,base:d1.base});
@@ -21838,6 +21893,10 @@ function importDXF(txt,opts){
           dent2.dimKind="angular";
           dent2.vertex=wcsToLocal(dplane,
             {x:numC(15,0),y:numC(25,0),z:numC(35,0)}).pt;
+        }else if(dimType70===3){
+          dent2.dimKind="diameter";
+        }else if(dimType70===4){
+          dent2.dimKind="radial";
         }
         /* Stilul cotei, în unități de desen: DIMSCALE (40) scalează
            DIMASZ (41), DIMEXO (42), DIMEXE (44), DIMTXT (140);
