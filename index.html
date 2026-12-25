@@ -109,6 +109,18 @@
   #hint{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #coords{font-variant-numeric:tabular-nums;color:var(--fg-strong);font-weight:600;white-space:nowrap}
   #snapTag{color:var(--dim);white-space:nowrap}
+  #autosaveTag{color:var(--dim);white-space:nowrap;font-size:11.5px;
+    font-variant-numeric:tabular-nums}
+  /* pe telefon, hintul rămâne întreg pe rândul lui; „Salvat automat”
+     și coordonatele stau pe rândul de sub el, fără să-l strângă */
+  #snapTag:empty{display:none}
+  @media(max-width:640px){
+    #status{flex-wrap:wrap;row-gap:0}
+    #hint{flex:0 0 100%}
+    #snapTag{order:2}
+    #autosaveTag{order:3}
+    #coords{order:4;margin-left:auto}
+  }
   /* ---------- canvas ---------- */
   #wrap{position:relative;flex:1;min-height:0;margin:0 8px;border:1px solid var(--active);border-radius:14px;overflow:hidden;background:var(--canvas-bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
@@ -537,6 +549,8 @@ try{
 <div id="status">
   <div id="hint">Atinge pentru punct · ține apăsat sau trage pentru fereastra de mărire din colț</div>
   <div id="snapTag"></div>
+  <div id="autosaveTag" role="status" aria-live="polite"
+    title="Proiectul se salvează automat în browser la fiecare modificare; refresh-ul sau redeschiderea paginii îl restaurează. Pentru copie de siguranță / alt dispozitiv: meniul ⋮ → Salvează proiect (JSON)…"></div>
   <div id="coords">X 0 · Y 0 · Z 0 mm</div>
 </div>
 
@@ -725,6 +739,7 @@ try{
     <p><b>Bibliotecă</b> (butonul din bara de jos): 149 de obiecte parametrice pe categorii și subcategorii, cu căutare și filtre — <b>Structură</b> (scări drepte/în L/în U/elicoidale, rampe, lift, scară rulantă, stâlpi pătrați/rotunzi/I-H, grinzi, perete cortină, șemineu, coș de fum), <b>Uși &amp; ferestre</b> (uși simple/duble/glisante/batante/pliabile/de garaj/industriale/rezistente la foc; ferestre simple/duble/triple/culisante/basculante/de mansardă/vitrine/luminatoare), <b>General</b> (oameni, scaun rulant, covor), <b>Living</b>, <b>Dormitor</b>, <b>Bucătărie</b>, <b>Baie</b>, <b>Birou</b> (mobilier complet, sanitare și electrocasnice), <b>Exterior</b> (copaci, vehicule, mobilier urban), <b>Electrice</b> (iluminat, prize/întrerupătoare/tablou, HVAC: calorifere, AC, ventilație), <b>Incendiu</b>, <b>Adnotări</b> (nord, cote de nivel, secțiuni, axe, etichete, cartuș) și <b>Utilizator</b> (blocurile tale). Fiecare are gabarit L×A×H editabil, cotă de bază Z (montaj pe perete/suspendat), simbol 2D recunoscut și volum 3D. Scările în L și în U au <b>podest de odihnă cu adâncime și înălțime editabile</b> (la plasare și din Proprietăți; înălțimea se așază pe contratreapta cea mai apropiată și împarte treptele înainte/după podest), iar cea <b>elicoidală e spirală, nu cerc</b>: arc cu unghi total editabil — 360° tur complet, poate depăși (540°, 720°…) — și rază editabilă, treptele urcând continuu pe înălțime. <b>Editare vizuală la scări</b> (scara selectată, în plan): grip-ul <b>«început»</b> al elicoidalei rotește intrarea în jurul stâlpului, grip-ul <b>«sfârșit»</b> lungește/scurtează arcul live (snap 15°, trece de 360°, unghiul se vede cât tragi și rămâne sincron cu Proprietăți); la scările L/U, grip-ul <b>«podest»</b> de pe fața podestului schimbă adâncimea lui, iar grip-ul <b>«+înălțime»</b> din podest, tras înainte/înapoi, îl mută mai sus/mai jos câte o contratreaptă. Toate scările (dreaptă/L/U/elicoidală, rampă, rulantă) se rotesc cu <b>↻ Rotește 90°</b>, <b>∠ Unghi</b> sau grip-ul rotund «rotește» de lângă ele. Oamenii (în picioare, așezat, în mers, copil, scaun rulant) au siluetă umană în plan și volum umanoid în 3D. Alegi obiectul (biblioteca se retrage), scrii dimensiunile cu <b>✓</b>/<b>✕</b>, apoi atingi locul: ușile și ferestrele se așază pe peretele atins — al unei camere sau liber; pe peretele comun taie prin ambele — și <b>taie deschiderea</b> în 2D și 3D; obiectele de perete (prize, calorifere, AC, oglinzi) se agață de fața peretelui lângă care atingi, orientate de-a lungul lui, la cota de montaj Z; cele mici (prize, întrerupătoare, senzori) au marcaj turcoaz cu etichetă la zoom îndepărtat, ca să se vadă. Restul se plasează oriunde, cu snap. <b>Rotire:</b> cu elementul selectat, <b>↻ 90°</b> în bara de selecție, <b>∠ Unghi</b> pentru unghi tastat cu ✓/✕, sau grip-ul rotund tras liber (snap la 15°) — merge la obiecte, blocuri, camere, pereți liberi și elemente CAD. La <b>ușă</b>, tragi de <b>arcul turcoaz</b>: spre celălalt capăt schimbi balamaua stânga/dreapta, prin perete schimbi deschiderea înăuntru/afară, cu foaia și arcul redesenate live. Tipul ușii/ferestrei se schimbă și după plasare, din Proprietăți. Totul rămâne parametric în proiectul JSON; DXF-ul exportă simbolurile 2D, STL-ul include pereții cu deschideri și volumele obiectelor.</p>
     <p><b>Etaje și plan de tăiere</b> (bara de sub Cameră/CAD): fiecare etaj are <b>cotă de bază</b> și <b>înălțime</b> (Parter ±0, înălțime 2600, placă 150 — deci Etaj 1 la +2750); camerele, pereții, deschiderile și obiectele aparțin etajului pe care le-ai pus, iar elementele noi intră pe etajul activ. <b>+ Etaj</b> adaugă un etaj gol deasupra, <b>⧉ Clonează sus</b> copiază tot etajul activ într-unul nou — cameră peste cameră dintr-o atingere, apoi modifici ce diferă. Atinge numele etajului pentru listă: schimbi etajul activ, redenumești, schimbi cota/înălțimea/placa, clonezi de dedesubt, adaugi subsol, ștergi, muți selecția pe alt etaj (și din bara de selecție, <b>Etaj ▸</b>, sau din Proprietăți → Nivel). În plan vezi etajul activ plin, etajul de dedesubt <b>punctat și palid</b> pentru aliniere (snap-ul prinde pe el), cele de deasupra ascunse; în 3D etajele se stivuiesc, cu comutator <b>Toate etajele / Doar activul</b> lângă Solid/Mesh/Wireframe. <b>Tăiere</b> e cota planului de tăiere față de pardoseala etajului activ: ce taie planul se vede plin, ce e sub tăiere mai palid, ce e deasupra dispare, iar ușa/fereastra apare doar dacă tăierea trece prin ea — <b>Fundație −50</b> fără uși, <b>Uși +50</b>, <b>Plan +1000</b> obișnuit, <b>Acoperiș</b> peste pereți; cota se scrie și numeric sau din slider. Scara pusă pe un etaj se leagă de etajul de deasupra: înălțimea ei se calculează din diferența de cote (o schimbi din Proprietăți → Etaj de sosire), placa etajului de sosire primește <b>gol peste scară</b> în 3D, iar în planul de sus scara se vede cu linie de rupere „↑ din …”. Tipărirea și DXF-ul respectă etajul activ și tăierea; STL-ul și JSON-ul duc toate etajele.</p>
     <p><b>Blocuri proprii:</b> selectează elemente și apasă <b>Bloc</b> în bara de selecție (sau din Bibliotecă) ca să le salvezi ca bloc cu nume; îl inserezi apoi din Bibliotecă, cu scară și rotație, de câte ori vrei. Din Bibliotecă poți și <b>importa un DXF ca bloc</b> — geometria lui devine bloc reutilizabil, fără să înlocuiască desenul curent.</p>
+    <p><b>Salvare automată:</b> proiectul se salvează singur în browser la fiecare modificare — vezi „Salvat automat HH:MM” în bara de sub Cameră/CAD — iar refresh-ul sau redeschiderea paginii îl aduce înapoi cum l-ai lăsat: entități, etaje, plan de tăiere, mod Cameră/CAD și vedere. Camera demo apare doar la prima deschidere. <b>⋮ → Proiect nou</b> golește tot, cu confirmare (Undo aduce înapoi în sesiunea curentă). Salvarea automată e doar în browserul acesta, pe dispozitivul acesta: pentru copie de siguranță sau alt dispozitiv folosește <b>⋮ → Salvează proiect (JSON)…</b></p>
     <p><b>Deschidere fișiere</b> (meniul ⋮ → Deschide DWG / DXF / JSON…): <b>DWG</b> R13–R2018 (convertit local în browser cu GNU LibreDWG WebAssembly, încărcat doar la prima deschidere de DWG; conversia rulează în fundal, cu etapă, cronometru și buton Anulează, fără să înghețe editorul; blocurile — uși, ferestre, mobilier, inclusiv blocuri dinamice — se expandează în elemente editabile, straturile vin cu vizibilitatea și culoarea din fișier, iar unitățile desenului se scalează în mm; dacă un fișier cu obiecte AEC/proxy se convertește doar parțial, desenul se deschide oricum și raportul spune ce poate lipsi), <b>DXF</b> ASCII și proiect <b>JSON</b>. Ce nu se poate importa (solide 3D, layout-uri/spațiul hârtiei, tipuri exotice) e raportat la deschidere, nu pierdut pe tăcute. Exportul e DXF R2000 (AC1015), cu nume numerotat diferit de fiecare dată (desen-1.dxf, desen-2.dxf…), ca telefonul să nu adauge (1)/(2) și să strice extensia.</p>
     <p><b>Tipărire / PDF</b> (meniul ⋮): întâi trasezi <b>fereastra de tipărire</b> — un dreptunghi peste ce vrei să printezi (tragi, sau atingi două colțuri, cu snap și fereastra de mărire la apăsare lungă/tragere; ce e în afara ferestrei se întunecă, iar dimensiunea ferestrei se vede live). Butonul <b>Tot desenul</b> sare peste fereastră, ✕ anulează. Apoi dialogul: zona (fereastra, tot desenul, selecția sau vederea curentă — conținutul ferestrei e tăiat exact la marginile ei), hârtia (A4/A3), orientarea, scara — <b>Potrivește pe pagină</b> sau scară fixă exactă (1:1 … 1:100, desenul e în mm) — fundalul (alb, cu linii negre și cote turcoaz, sau ca pe ecran) și marginile, cu previzualizare live a paginii. <b>Pregătește tipărirea</b> așază pagina pentru tipărirea din browser/dispozitiv (dialogul imprimantei nu se deschide din aplicație); <b>Exportă PDF</b> descarcă un PDF vectorial cu nume numerotat (desen-1.pdf…), la scară exactă; <b>Partajează PDF</b> îl trimite spre altă aplicație. La tipărire alege aceeași hârtie ca în previzualizare și scară 100% în dialog, altfel scara de pe hârtie nu mai e cea aleasă.</p>
     <div class="rowbtns"><button id="closeHelp">Am înțeles</button></div>
@@ -7842,6 +7857,161 @@ function updateUndoBtns(){
 document.getElementById("undoBtn").onclick = undo;
 document.getElementById("redoBtn").onclick = redo;
 
+/* ============================== salvare automată ==============================
+   Proiectul întreg se salvează singur în localStorage la fiecare
+   modificare, ca refresh-ul / redeschiderea paginii să-l restaureze
+   cum a fost lăsat — camera demo apare doar la prima deschidere.
+   Același snapshot ca la undo (entități, straturi, blocuri proprii,
+   etaje, etaj activ, plan de tăiere), plus modul Cameră/CAD și
+   vederea (pan/zoom 2D, plan de lucru, cameră 3D, offseturi).
+   Declanșatorul e draw(): orice modificare, mutare, ștergere,
+   proprietate, etaj, tăiere, pan/zoom/orbit trece pe acolo.
+   Scrierea e amânată ~500 ms după ultima modificare (debounce) și
+   sărită dacă starea e identică cu cea salvată (selecție, tap-uri);
+   la ascunderea/închiderea paginii se scrie imediat, ca un refresh
+   rapid după o modificare să nu piardă nimic. Cheia e versionată
+   (…-v1) pentru migrări viitoare; o salvare coruptă sau dintr-o
+   versiune necunoscută e ignorată și pornim de la demo. */
+var AUTOSAVE_KEY="editor-cad-2d-autosave-v1";
+var autosaveReady=false;      /* true după restaurarea de la pornire */
+var autosaveTimer=null;
+var autosaveSavedAt=null;     /* epoch ms al ultimei salvări reușite */
+var autosaveFailed=false;     /* toast de eroare o singură dată pe serie */
+var lastAutosaveStateStr=null;
+function autosaveStateObj(){
+  var o=JSON.parse(snapshot());
+  o.mode=appMode;
+  o.view={cx:view.cx,cy:view.cy,scale:view.scale};
+  o.curPlane=curPlane; o.mode3d=mode3d;
+  o.cam3d={az:cam3d.az,el:cam3d.el,scale:cam3d.scale,
+    tx:cam3d.tx,ty:cam3d.ty,tz:cam3d.tz};
+  o.planeViews=planeViews; o.planeOffsets=planeOffsets;
+  o.cadTopOffset=cadTopOffset;
+  return o;
+}
+function updateAutosaveTag(){
+  var el=document.getElementById("autosaveTag");
+  if(!el) return;
+  if(autosaveFailed){ el.textContent="⚠ Nesalvat automat"; return; }
+  if(!autosaveSavedAt){ el.textContent=""; return; }
+  var d=new Date(autosaveSavedAt);
+  function pad(n){ return (n<10?"0":"")+n; }
+  el.textContent="Salvat automat "+pad(d.getHours())+":"+
+    pad(d.getMinutes());
+}
+function saveAutosaveNow(){
+  if(!autosaveReady) return false;
+  if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer=null; }
+  var stateStr;
+  try{ stateStr=JSON.stringify(autosaveStateObj()); }
+  catch(err){ return false; }
+  if(stateStr===lastAutosaveStateStr) return true;
+  var now=Date.now();
+  try{
+    if(!window.localStorage) throw new Error("localStorage indisponibil");
+    window.localStorage.setItem(AUTOSAVE_KEY,
+      '{"v":1,"savedAt":'+now+',"state":'+stateStr+'}');
+  }catch(err){
+    /* cotă plină / stocare blocată: lucrăm mai departe, fără salvarea
+       automată; anunțăm o dată, indicatorul arată ⚠ până reușește */
+    if(!autosaveFailed){
+      autosaveFailed=true; updateAutosaveTag();
+      toast("Salvarea automată a eșuat (spațiu plin sau stocare "+
+        "blocată în browser) — proiectul merge mai departe, dar "+
+        "refresh-ul îl pierde; salvează JSON din meniul ⋮",7000);
+    }
+    return false;
+  }
+  lastAutosaveStateStr=stateStr;
+  autosaveSavedAt=now; autosaveFailed=false;
+  updateAutosaveTag();
+  return true;
+}
+function scheduleAutosave(){
+  if(!autosaveReady) return;
+  if(autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(function(){
+    autosaveTimer=null; saveAutosaveNow();
+  },500);
+}
+function clearAutosave(){
+  if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer=null; }
+  try{
+    if(window.localStorage) window.localStorage.removeItem(AUTOSAVE_KEY);
+  }catch(err){}
+  lastAutosaveStateStr=null; autosaveSavedAt=null;
+  autosaveFailed=false; updateAutosaveTag();
+}
+/* restaurare la pornire: true dacă am adus proiectul salvat automat;
+   false = prima deschidere / nimic valid salvat → rămâne demo-ul */
+function restoreAutosave(){
+  var raw=null;
+  try{
+    raw=window.localStorage&&
+      window.localStorage.getItem(AUTOSAVE_KEY);
+  }catch(err){ return false; }
+  if(!raw) return false;
+  var o=null;
+  try{ o=JSON.parse(raw); }catch(err){ return false; }
+  if(!o||o.v!==1||!o.state||!Array.isArray(o.state.entities)||
+     !Array.isArray(o.state.layers)||!o.state.layers.length)
+    return false;
+  var st=o.state;
+  var sane=st.entities.every(function(e){
+        return e&&typeof e==="object"&&typeof e.type==="string"; })&&
+      st.layers.every(function(l){
+        return l&&typeof l.name==="string"; });
+  if(!sane) return false;
+  restore(JSON.stringify(st)); /* entități/straturi/etaje/tăiere, ca undo */
+  if(st.mode==="room"||st.mode==="cad") appMode=st.mode;
+  if(st.view&&isFinite(st.view.cx)&&isFinite(st.view.cy)&&
+     isFinite(st.view.scale)&&st.view.scale>0)
+    view={cx:st.view.cx,cy:st.view.cy,
+      scale:Math.max(0.002,Math.min(20,st.view.scale))};
+  if(PLANES[st.curPlane]) curPlane=st.curPlane;
+  mode3d=!!st.mode3d;
+  if(st.cam3d&&typeof st.cam3d==="object")
+    ["az","el","scale","tx","ty","tz"].forEach(function(k){
+      if(isFinite(st.cam3d[k])) cam3d[k]=st.cam3d[k];
+    });
+  if(!(cam3d.scale>0)) cam3d.scale=0.12;
+  cam3d.scale=Math.max(0.002,Math.min(20,cam3d.scale));
+  planeViews={};
+  if(st.planeViews&&typeof st.planeViews==="object")
+    Object.keys(st.planeViews).forEach(function(k){
+      var v=st.planeViews[k];
+      if(PLANES[k]&&v&&isFinite(v.cx)&&isFinite(v.cy)&&
+         isFinite(v.scale)&&v.scale>0)
+        planeViews[k]={cx:v.cx,cy:v.cy,scale:v.scale};
+    });
+  planeOffsets={};
+  if(st.planeOffsets&&typeof st.planeOffsets==="object")
+    Object.keys(st.planeOffsets).forEach(function(k){
+      if(PLANES[k]&&isFinite(st.planeOffsets[k]))
+        planeOffsets[k]=st.planeOffsets[k];
+    });
+  cadTopOffset=isFinite(st.cadTopOffset)?st.cadTopOffset:null;
+  workOffset=null;
+  var maxId=entities.reduce(function(m,e){
+    return Math.max(m,e.id||0); },0);
+  if(!(uid>maxId)) uid=maxId+1;
+  if(!layerByName(activeLayer)){
+    activeLayer=layers[0].name; refreshLayerUI();
+  }
+  autosaveSavedAt=isFinite(o.savedAt)?o.savedAt:null;
+  lastAutosaveStateStr=JSON.stringify(autosaveStateObj());
+  updateAutosaveTag();
+  refreshLevelBar(); updatePlaneUI(); updateInputBar();
+  return true;
+}
+/* refresh / închidere imediat după o modificare: scriem acum, nu
+   așteptăm debounce-ul */
+window.addEventListener("pagehide",saveAutosaveNow);
+window.addEventListener("beforeunload",saveAutosaveNow);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden") saveAutosaveNow();
+});
+
 /* ============================== snap ============================== */
 function gridStep(sc){
   if(gridSpacing>0) return gridSpacing;
@@ -8323,6 +8493,7 @@ function snapTagText(res){
 
 /* ============================== drawing ============================== */
 function draw(){
+  scheduleAutosave(); /* orice modificare trece pe aici: salvare automată */
   /* bara de selecție întâi: apariția/dispariția ei schimbă înălțimea
      canvasului, deci măsurarea + sincronizarea backing-store-ului se
      fac după comutare, altfel cadrul iese turtit pe verticală */
@@ -10586,7 +10757,7 @@ function mainMenuItems(){
     {label:"Partajează JSON…",action:function(){ shareFile("json"); }}
   ]; }
   function fileItems(){ return [
-    {label:"Desen nou",action:newDrawing},
+    {label:"Proiect nou",action:requestNewDrawing},
     {label:"Deschide DWG / DXF / JSON…",action:function(){
       document.getElementById("fileInput").click();
     }},
@@ -14007,8 +14178,27 @@ mainBtn.onclick=function(e){
   mainMenu.style.left=Math.max(8,window.innerWidth-menuW-8)+"px";
   mainBtn.setAttribute("aria-expanded","true");
 };
+function requestNewDrawing(){
+  if(!entities.length&&levels.length<=1){ newDrawing(); return; }
+  openSemSheet("Proiect nou?",
+    "Se șterge tot proiectul curent ("+entities.length+
+    (entities.length===1?" element":" elemente")+", "+
+    levels.length+(levels.length===1?" etaj":" etaje")+
+    ") și salvarea automată, și pornești de la o foaie goală. "+
+    "Blocurile proprii din Bibliotecă rămân. În sesiunea curentă, "+
+    "Undo aduce proiectul înapoi; după refresh, nu — pentru o copie "+
+    "de siguranță salvează întâi JSON din meniu.",
+    function(body){
+      body.appendChild(pEl("p",null,
+        "Confirmi proiectul nou, gol?"));
+    },
+    function(){ newDrawing(); return true; },
+    "✓ Proiect nou, gol",
+    "Proiectul rămâne cum e — nimic șters");
+}
 function newDrawing(){
   pushUndo();
+  clearAutosave(); /* proiectul vechi dispare și din salvarea automată */
   layers=defaultLayers(); entities=[]; activeLayer="Pereți";
   levels=defaultLevels(); activeLevelId=1; levelSeq=2; cutRel=1000;
   show3dAllLevels=true; refreshLevelBar();
@@ -14017,7 +14207,11 @@ function newDrawing(){
   mode3d=false; curPlane="top"; planeViews={};
   planeOffsets={}; cadTopOffset=null; workOffset=null; axisDirty=false; axisExplicit=false;
   updateInputBar();
-  view={cx:0,cy:0,scale:0.2}; updatePlaneUI(); draw(); toast("Desen nou, gol");
+  view={cx:0,cy:0,scale:0.2}; updatePlaneUI(); draw();
+  /* starea goală se salvează automat imediat: refresh-ul rămâne gol,
+     nu aduce înapoi nici proiectul vechi, nici demo-ul */
+  saveAutosaveNow();
+  toast("Proiect nou, gol");
 }
 document.getElementById("closeHelp").onclick=function(){ document.getElementById("helpSheet").classList.remove("show"); };
 function projectJSON(){
@@ -20039,14 +20233,19 @@ function toast(msg,ms){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){ t.style.display="none"; },ms||2600);
 }
+var autosaveRestored=restoreAutosave(); /* proiectul salvat automat, dacă e */
 applyTheme(appTheme,{quiet:true,noSave:true}); /* tema memorată */
 refreshLayerUI();
-setAppMode(appMode,{quiet:true}); /* ultimul mod folosit, memorat */
+/* modul + planul din salvarea automată; fără ea, ultimul mod memorat */
+setAppMode(appMode,{quiet:true,keepPlane:autosaveRestored});
 setTool("select");
 resize();
-fitView();
+if(autosaveRestored){ updatePlaneUI(); draw(); } /* vederea salvată rămâne */
+else fitView();                                  /* demo: încadrat */
 updateUndoBtns();
 updatePlaneUI();
+autosaveReady=true; /* de aici, fiecare modificare se salvează automat */
+if(!autosaveRestored) saveAutosaveNow(); /* prima deschidere: demo-ul rămâne */
 
 /* test hooks (also handy from console) */
 window.__cad={
@@ -20121,6 +20320,11 @@ window.__cad={
   project3:function(p){ var s=canvasSize(); return project3(p,s.w,s.h); },
   pick3d:pick3d, fit3d:fit3d, draw:draw,
   projectJSON:projectJSON, importJSON:importJSON,
+  newDrawing:newDrawing, requestNewDrawing:requestNewDrawing,
+  flushAutosave:saveAutosaveNow, clearAutosave:clearAutosave,
+  get autosaveKey(){ return AUTOSAVE_KEY; },
+  get autosaveSavedAt(){ return autosaveSavedAt; },
+  get autosaveRestored(){ return autosaveRestored; },
   isProjSolid:isProjSolid, viewBBoxOf:viewBBoxOf,
   projGripPointsOf:projGripPointsOf, applyProjGrip:applyProjGrip,
   pickGrip:pickGrip, editProfile:editProfile, drawOnFace:drawOnFace,
