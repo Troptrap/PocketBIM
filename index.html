@@ -1437,8 +1437,10 @@ function syncStairHeights(){
   entities.forEach(function(e){
     if(!isStairLike(e)||e.toLevelId==null) return;
     var to=levelById(e.toLevelId), from=levelById(entLevelId(e));
-    if(to&&from&&to.base>from.base)
-      e.h=Math.max(300,Math.round(to.base-from.base-(e.base||0)));
+    if(to&&from&&to.base>from.base){
+      var newH=Math.max(300,Math.round(to.base-from.base-(e.base||0)));
+      if(e.h!==newH){ e.h=newH; markEntityDirty(e); }
+    }
     else delete e.toLevelId;
   });
 }
@@ -1568,10 +1570,10 @@ var cadTopOffset=null; /* Z-ul de desenare din CAD, păstrat cât ești în
                           Cameră (acolo se plasează la pardoseală, Z=0) */
 function defaultLayers(){
   return [
-    {name:"Pereți",   visible:true, slot:0},
-    {name:"Mobilier", visible:true, slot:2},
-    {name:"Cote",     visible:true, slot:0},
-    {name:"Text",     visible:true, slot:1}
+    {name:"Pereți",   visible:true, off:false, frozen:false, slot:0},
+    {name:"Mobilier", visible:true, off:false, frozen:false, slot:2},
+    {name:"Cote",     visible:true, off:false, frozen:false, slot:0},
+    {name:"Text",     visible:true, off:false, frozen:false, slot:1}
   ];
 }
 /* hartă nume→strat, reconstruită când lista de straturi se schimbă
@@ -1596,6 +1598,71 @@ function layerByName(n){
   if(!layers) return null;
   var l=layerMap().get(n);
   return l===undefined?null:l;
+}
+/* handle DXF normalizat: "001A" și "1A" sunt același handle
+   (convertorii nu scriu mereu aceeași lățime) */
+function normHandle(h){
+  return String(h==null?"":h).trim().toUpperCase()
+    .replace(/^0+(?=.)/,"");
+}
+/* off și frozen sunt stări curente separate (ca în AutoCAD):
+   visible e derivat, !off && !frozen. fileState rămâne istoria
+   din fișier, read-only — nu se rescrie la aplicarea unei stări
+   salvate sau la comutările din UI. Straturile vechi (autosave /
+   JSON dinainte de separare) au doar visible: îl traducem o dată,
+   cu fileState ca indiciu de ce era ascuns. */
+function ensureLayerState(l){
+  if(!l) return l;
+  var fs=l.fileState||null;
+  if(typeof l.off!=="boolean"||typeof l.frozen!=="boolean"){
+    if(l.visible){ l.off=false; l.frozen=false; }
+    else{
+      l.off=!!(fs&&fs.off);
+      l.frozen=!!(fs&&fs.frozen);
+      if(!l.off&&!l.frozen) l.off=true; /* ascuns manual */
+    }
+  }
+  l.visible=!l.off&&!l.frozen;
+  if(typeof l.locked!=="boolean") l.locked=!!(fs&&fs.locked);
+  if(typeof l.noPlot!=="boolean") l.noPlot=!!(fs&&fs.noPlot);
+  if(typeof l.newVpFrozen!=="boolean")
+    l.newVpFrozen=!!(fs&&fs.newVpFrozen);
+  return l;
+}
+function syncLayerVisible(l){
+  if(l) l.visible=!l.off&&!l.frozen;
+  return l;
+}
+function layerIsVisible(l){
+  if(!l) return true;
+  if(typeof l.off==="boolean"||typeof l.frozen==="boolean")
+    return !l.off&&!l.frozen;
+  return !!l.visible;
+}
+function layerIsFrozen(l){
+  if(!l) return false;
+  if(typeof l.frozen==="boolean") return l.frozen;
+  return !!(l.fileState&&l.fileState.frozen&&!l.visible);
+}
+/* vizibilitatea efectivă a unei entități: stratul propriu +
+   straturile INSERT-urilor părinte. INSERT pe strat frozen ascunde
+   tot blocul (inclusiv copiii pe alte straturi); INSERT pe strat
+   off ascunde doar copiii pe "0" — aceia au moștenit deja stratul
+   inserării ca strat propriu, deci regula de mai jos e suficientă. */
+function entLayerVisible(e,lmap){
+  function lay(n){
+    if(lmap){ var v=lmap.get(n); return v===undefined?null:v; }
+    return layerByName(n);
+  }
+  if(!layerIsVisible(lay(e.layer))) return false;
+  var parents=e.parentLayers||e.insertLayers;
+  if(parents&&parents.length){
+    for(var i=0;i<parents.length;i++){
+      if(parents[i]===e.layer) continue;
+      if(layerIsFrozen(lay(parents[i]))) return false;
+    }
+  }
+  return true;
 }
 /* Proprietăți per element (toate opționale; lipsa = implicit / după strat):
    color "#rrggbb" · lw grosime linie mm (lineweight) · ltype continuous|dashed|dotted
@@ -1749,8 +1816,7 @@ function dimLabel(e,len){
     val=da.toFixed(prec)+"°";
   }else{
     var vs=(e.valScale>0&&isFinite(e.valScale))?e.valScale:1;
-    var measuredLen=e.dimKind==="diameter"?len*2:len;
-    val=(measuredLen*vs).toFixed(prec);
+    val=(len*vs).toFixed(prec);
   }
   if(e.textOverride)
     return e.textOverride.indexOf("<>")>=0?
@@ -1842,7 +1908,7 @@ function selectionHint(){
 function sampleDrawing(){
   layers = defaultLayers(); activeLayer = "Pereți"; entities = [];
   levels=defaultLevels(); activeLevelId=1; levelSeq=2; cutRel=1000;
-  layers.splice(1,0,{name:"Uși/Ferestre",visible:true,slot:1});
+  layers.splice(1,0,{name:"Uși/Ferestre",visible:true,off:false,frozen:false,slot:1});
   /* cameră semantică 4000×3000 (pe axul pereților), pereți 150×2600,
      ușă 900 pe peretele sudic, fereastră 1200 pe cel nordic, dulap —
      totul parametric: selectează și schimbă dimensiunile din Proprietăți */
@@ -2102,7 +2168,7 @@ function semName(e){
 }
 function ensureLayerExists(name,slot){
   if(!layerByName(name)){
-    layers.push({name:name,visible:true,
+    layers.push({name:name,visible:true,off:false,frozen:false,
       slot:slot==null?layers.length%GRAYS.length:slot});
     refreshLayerUI();
   }
@@ -8631,6 +8697,7 @@ function moveEntitiesToLevel(list,targetId,quiet){
   pushUndo();
   moving.forEach(function(e){
     e.levelId=targetId;
+    markEntityDirty(e);
     if(isStairLike(e)&&e.toLevelId!=null){
       var to=levelById(e.toLevelId);
       if(!to||to.base<=target.base) delete e.toLevelId;
@@ -9235,12 +9302,17 @@ function wcsOfOcs(o,basis){
           y:o.x*basis.x[1]+o.y*basis.y[1]+o.z*basis.z[1],
           z:o.x*basis.x[2]+o.y*basis.y[2]+o.z*basis.z[2]};
 }
-/* planul cubului cu normala dată (cea mai apropiată axă) */
+/* planul cubului cu normala dată (cea mai apropiată axă).
+   Normala 0,0,-1 (entitate oglindită) stă tot în planul XY:
+   o mapăm pe "top" cu coordonatele WCS reale, nu pe "bottom"
+   (care ar întoarce Y-ul și ar scoate entitatea din planul de
+   lucru). Orientarea (sensul unghiurilor) se tratează la ARC/
+   ELLIPSE, unde contează. */
 function planeFromNormal(n){
   var ax=0;
   if(Math.abs(n[1])>Math.abs(n[ax])) ax=1;
   if(Math.abs(n[2])>Math.abs(n[ax])) ax=2;
-  if(ax===2) return n[2]>=0?"top":"bottom";
+  if(ax===2) return "top";
   if(ax===1) return n[1]>=0?"back":"front";
   return n[0]>=0?"right":"left";
 }
@@ -9336,22 +9408,27 @@ function fitToBox(b){
   draw();
 }
 function fitView(){
-  /* „Zoom tot”: bounds complete, inclusiv geometria îndepărtată —
-     colajul de planșe se vede întreg când utilizatorul o cere */
+  /* „Zoom tot”: bounds pe straturile vizibile — un strat ascuns la
+     sute de km nu mai trage încadrarea după el. Dacă totul e
+     ascuns, cădem pe bounds complete, ca să nu rămânem pe gol. */
   if(walk) exitWalk();
   if(mode3d){ fit3d(); draw(); return; }
-  var b = bounds();
+  var b = bounds()||bounds(true);
   if(!b){ view = {cx:0,cy:0,scale:0.2}; draw(); return; }
   fitToBox(b);
 }
-function collectBoxes(){
+function collectBoxes(includeHidden){
   /* din înregistrările cache-ului: bbox-ul ieftin, fără eșantionare
-     per entitate (la 300k de entități, bounds() măsura 245 ms) */
+     per entitate (la 300k de entități, bounds() măsura 245 ms).
+     Implicit doar straturi vizibile (rec.layerVis, inclusiv
+     părinții frozen ai blocurilor); includeHidden=true e rezerva
+     pentru „totul ascuns". */
   var cache=ensureEntCache();
   flushDirtyRecords(cache);
   var out=[];
   for(var i=0;i<cache.records.length;i++){
     var rec=cache.records[i], e=rec.e, eb=null;
+    if(!includeHidden&&!rec.layerVis) continue;
     if(rec.plane===curPlane){
       if(rec.semantic){
         if(planVis(e)==="hidden") continue;
@@ -9368,8 +9445,8 @@ function collectBoxes(){
   }
   return out;
 }
-function bounds(){
-  var boxes=collectBoxes(), b=null;
+function bounds(includeHidden){
+  var boxes=collectBoxes(!!includeHidden), b=null;
   for(var i=0;i<boxes.length;i++){
     var eb=boxes[i];
     if(!b) b={x1:eb.x1,y1:eb.y1,x2:eb.x2,y2:eb.y2};
@@ -9422,7 +9499,7 @@ function coreBounds(){
    ascunde sau șterge — „Zoom tot” (fitView) arată tot. */
 function frameImportedView(ext){
   if(walk) exitWalk();
-  var full=bounds();
+  var full=bounds()||bounds(true);
   if(!full){ view={cx:0,cy:0,scale:0.2}; draw();
     return {mode:"gol",far:false,ratio:null}; }
   var fd=boxDiag(full);
@@ -9668,7 +9745,10 @@ function snapshot(){ return JSON.stringify({layers:layers,entities:entities,acti
   importedViewportFreezes:importedViewportFreezes,
   importedLayerSource:importedLayerSource}); }
 function restore(s){
-  var o=JSON.parse(s); layers=o.layers; entities=o.entities; activeLayer=o.activeLayer; uid=o.uid;
+  /* obiect direct (autosave IDB, deja parsat o dată) sau șir
+     JSON (undo/redo): fără parse+stringify+parse pe proiecte mari */
+  var o=typeof s==="string"?JSON.parse(s):s; layers=o.layers; entities=o.entities; activeLayer=o.activeLayer; uid=o.uid;
+  (layers||[]).forEach(ensureLayerState);
   importedLayerStates=Array.isArray(o.importedLayerStates)?
     o.importedLayerStates:[];
   importedViewportFreezes=Array.isArray(o.importedViewportFreezes)?
@@ -9681,6 +9761,12 @@ function restore(s){
   show3dAllLevels=o.show3dAllLevels!==false;
   ensureLevels();
   clearSelection(); draft=null; pendingText=null; moveDrag=null; closeProps();
+  /* stare tranzitorie legată de desenul vechi: nu supraviețuiește
+     restaurării (grip/valueEdit pe entități dispărute, plasare,
+     cameră free-form, fereastră de tipărire, măsurătoare, walk) */
+  gripDrag=null; valueEdit=null; placeSpec=null; freeRoomSpec=null;
+  printPick=null; measureDraft=null;
+  if(walk||walkPick) exitWalk();
   refreshLayerUI(); refreshLevelBar(); updateDisp3dUI();
   updateInputBar(); draw();
 }
@@ -9947,7 +10033,9 @@ function autosaveProjectFp(){
   for(var i=0;i<levels.length;i++)
     lv+=levels[i].id+":"+levels[i].base+":"+levels[i].height+";";
   var vis="";
-  for(var j=0;j<layers.length;j++) vis+=layers[j].visible?"1":"0";
+  for(var j=0;j<layers.length;j++)
+    vis+=(layers[j].off?"O":"")+(layers[j].frozen?"F":"")+
+      (layers[j].visible?"1":"0");
   return entities.length+"|"+uid+"|"+layers.length+"|"+vis+"|"+
     activeLayer+"|"+activeLevelId+"|"+cutRel+"|"+appMode+"|"+
     (show3dAllLevels?1:0)+"|"+lv;
@@ -9992,7 +10080,7 @@ function applyAutosaveRecord(o){
       st.layers.every(function(l){
         return l&&typeof l.name==="string"; });
   if(!sane) return false;
-  restore(JSON.stringify(st)); /* entități/straturi/etaje/tăiere, ca undo */
+  restore(st); /* entități/straturi/etaje/tăiere, ca undo */
   applyAutosaveView(st);
   var maxId=0;
   for(var i=0;i<entities.length;i++)
@@ -10152,7 +10240,7 @@ function makeEntRecord(e,idx,lmap){
   return {e:e,idx:idx,
     x1:b?b.x1:0,y1:b?b.y1:0,x2:b?b.x2:0,y2:b?b.y2:0,hasBox:!!b,
     plane:entPlane(e),levelId:entLevelId(e),
-    layerVis:!(l&&!l.visible),
+    layerVis:entLayerVisible(e,lmap),
     color:entColorWithLayer(e,l),
     lwPx:entLineWidthPx(e,false),
     dash:entDash(e,false),
@@ -10179,7 +10267,9 @@ function layersSignature(){
   var s=layers.length+"|"+appTheme;
   for(var i=0;i<layers.length;i++){
     var l=layers[i];
-    s+="|"+l.name+":"+(l.visible?1:0)+":"+(l.color||"")+":"+l.slot;
+    s+="|"+l.name+":"+(layerIsVisible(l)?1:0)+
+      (layerIsFrozen(l)?"F":"")+(l.off?"O":"")+":"+
+      (l.color||"")+":"+l.slot;
   }
   return s;
 }
@@ -11306,8 +11396,16 @@ async function perfDiag(saved){
           (idg.layerStates.viewports||0)+
           " ("+(idg.layerStates.viewportFrozenLayers||0)+
           " straturi distincte; modelul nu se îngheață după ele)"+
+          (idg.layerStates.wasmLayers?
+            ". Straturi citite direct din DWG (WASM): off ×"+
+            idg.layerStates.wasmOff+", frozen ×"+
+            idg.layerStates.wasmFrozen+" din "+
+            idg.layerStates.wasmLayers+
+            " (DXF intermediar: off ×"+idg.layerStates.dxfOff+
+            ", frozen ×"+idg.layerStates.dxfFrozen+")":"")+
           (idg.layerStates.table>20&&idg.layerStates.off===0&&
-           idg.layerStates.frozen===0?
+           idg.layerStates.frozen===0&&
+           !idg.layerStates.wasmLayers?
             ". Tabelul nu poartă off/frozen: dacă proiectantul le "+
             "avea închise, conversia le-a putut pierde — LibreDWG "+
             "poate pierde stările la DWG→DXF, pe când DXF-ul din "+
@@ -16545,6 +16643,7 @@ function placePoint(p){
   }
   else if(tool==="dimension"&&n===3){
     pushUndo();
+    ensureLayerExists("Cote",0);
     addEnt(stampDimDefaults({id:nid(),type:"dimension",
       p1:draft.pts[0],p2:draft.pts[1],
       off:dimSnapOff(draft.pts[0],draft.pts[1],draft.pts[2]),
@@ -16749,9 +16848,8 @@ function pick(p){
 function applySelDrag(){
   var s=canvasSize(), ids=[];
   function visible(e){
-    var l=layerByName(e.layer);
     return planSelectable(e)&&(inPlane(e)||isSolid(e))&&
-      !(l&&!l.visible);
+      entLayerVisible(e);
   }
   function segsOf(e){
     if(inPlane(e)) return outlineSegments(e);
@@ -17549,7 +17647,7 @@ function layerFileStateText(l){
   if(fs.vpFrozen>0)
     extra.push("înghețat în "+fs.vpFrozen+
       (fs.vpFrozen===1?" viewport":" viewport-uri"));
-  if(fs.defpoints) extra.push("Defpoints (nu se afișează)");
+  if(fs.defpoints) extra.push("Defpoints (vizibil, fără plot)");
   return "În fișier: "+main.join(" + ")+
     (extra.length?" · "+extra.join(" · "):"");
 }
@@ -17573,20 +17671,22 @@ function applyImportedLayerState(idx){
   var mask=st.mask>0?st.mask:3;
   var byLower={};
   layers.forEach(function(l){ byLower[l.name.toLowerCase()]=l; });
-  var changed=0, missing=0, shown=0, hidden=0;
+  var changed=0, missing=st.missing||0, shown=0, hidden=0;
   (st.entries||[]).forEach(function(en){
     var l=byLower[String(en.layer||"").toLowerCase()];
     if(!l){ missing++; return; }
+    ensureLayerState(l);
     var before=l.visible;
-    if(mask&1) l.visible=!(en.flags&1);
-    if(mask&2){
-      if(en.flags&2) l.visible=false;
-      else if(!(mask&1)) l.visible=true;
-    }
-    if(!l.fileState) l.fileState={inTable:true};
-    if(mask&4) l.fileState.locked=!!(en.flags&4);
-    if(mask&8) l.fileState.noPlot=!(en.flags&8);
-    if(mask&16) l.fileState.newVpFrozen=!!(en.flags&16);
+    /* masca e independentă per proprietate: mask&1 atinge doar off,
+       mask&2 doar frozen — o stare „doar on/off" nu dezgheață, una
+       „doar frozen" nu aprinde. fileState e istoria din fișier și
+       nu se rescrie; locked/noPlot/newVpFrozen curente stau pe strat. */
+    if(mask&1) l.off=!!(en.flags&1);
+    if(mask&2) l.frozen=!!(en.flags&2);
+    syncLayerVisible(l);
+    if(mask&4) l.locked=!!(en.flags&4);
+    if(mask&8) l.noPlot=!(en.flags&8);
+    if(mask&16) l.newVpFrozen=!!(en.flags&16);
     if((mask&32)&&en.colorHex) l.color=en.colorHex;
     if(l.visible!==before){
       changed++;
@@ -17597,8 +17697,9 @@ function applyImportedLayerState(idx){
   if(st.currentLayer){
     var cl=byLower[String(st.currentLayer).toLowerCase()];
     if(cl){
+      /* stratul curent din stare devine curent chiar dacă starea
+         îl ține off/frozen — nu-l forțăm vizibil peste stare */
       activeLayer=cl.name; currentSet=cl.name;
-      if(!cl.visible){ cl.visible=true; shown++; changed++; }
     }
   }
   markAutosaveDirty(); refreshLayerUI(); draw();
@@ -17648,7 +17749,12 @@ function refreshLayerFileInfo(){
       (Object.keys(vpFrozenLayers).length?
         " ("+Object.keys(vpFrozenLayers).length+
         " straturi distincte)":"")+".";
-    if(off===0&&frozen===0&&table.length>20)
+    if(src&&src.wasmLayers)
+      txt+=" Straturi citite direct din DWG (WASM): oprite "+
+        (src.wasmOff||0)+" · înghețate "+(src.wasmFrozen||0)+
+        " din "+src.wasmLayers+" (DXF intermediar: oprite "+
+        (src.dxfOff||0)+" · înghețate "+(src.dxfFrozen||0)+").";
+    else if(off===0&&frozen===0&&table.length>20)
       txt+=" Tabelul nu poartă niciun strat oprit/înghețat: dacă "+
         "proiectantul le avea închise, conversia le-a putut pierde "+
         "(LibreDWG poate pierde stările la DWG→DXF; DXF-ul din "+
@@ -17740,7 +17846,10 @@ function layerFileBadges(l){
    reconstruirea listei, ca derularea și căutarea să rămână unde sunt
    la 700 de straturi), sincronizată cu panoul și cu butonul de sus */
 function setLayerVisible(l,on,row){
-  l.visible=!!on;
+  ensureLayerState(l);
+  if(on){ l.off=false; l.frozen=false; }
+  else l.off=true; /* stingerea din ochi e off; frozen rămâne cum era */
+  syncLayerVisible(l);
   markAutosaveDirty();
   layerMapVersion++; /* vizibilitate: harta/cache-ul se reconstruiesc */
   if(row){
@@ -17905,7 +18014,13 @@ function refreshLayerRows(){
     name.onchange=function(){
       var nn=name.value.trim(); if(!nn||layerByName(nn)){ name.value=l.name; return; }
       var oldName=l.name;
-      entities.forEach(function(e){ if(e.layer===oldName) e.layer=nn; });
+      entities.forEach(function(e){
+        if(e.layer===oldName) e.layer=nn;
+        ["parentLayers","insertLayers"].forEach(function(k){
+          if(e[k]) e[k]=e[k].map(function(n2){
+            return n2===oldName?nn:n2; });
+        });
+      });
       if(activeLayer===oldName) activeLayer=nn;
       importedLayerStates.forEach(function(st){
         if(st.currentLayer===oldName) st.currentLayer=nn;
@@ -17927,7 +18042,7 @@ function refreshLayerRows(){
     var vis=document.createElement("button"); vis.textContent=l.visible?"👁":"—";
     vis.title=l.visible?"Ascunde stratul":"Arată stratul";
     vis.setAttribute("aria-label",vis.title+": "+l.name);
-    vis.onclick=function(){ l.visible=!l.visible; markAutosaveDirty(); refreshLayerUI(); draw(); };
+    vis.onclick=function(){ setLayerVisible(l,!layerIsVisible(l)); };
     var act=document.createElement("button"); act.textContent=l.name===activeLayer?"Activ":"Setează";
     act.classList.toggle("on",l.name===activeLayer);
     act.title="Setează ca strat activ și închide";
@@ -17947,6 +18062,14 @@ function refreshLayerRows(){
       entities=entities.filter(function(e){
         return e.layer!==l.name&&
           !(isOpening(e)&&goneRooms.indexOf(openingHostId(e))>=0);
+      });
+      entities.forEach(function(e){
+        ["parentLayers","insertLayers"].forEach(function(k){
+          if(e[k]){
+            e[k]=e[k].filter(function(n2){ return n2!==l.name; });
+            if(!e[k].length) delete e[k];
+          }
+        });
       });
       setSelection(selectedIds.filter(function(id){
         return entities.some(function(e){ return e.id===id; });
@@ -17993,7 +18116,12 @@ document.getElementById("layerSearch").addEventListener("input",function(ev){
 function bulkLayerVisibility(on){
   var shown=filteredLayers();
   if(!shown.length) return;
-  shown.forEach(function(l){ l.visible=on; });
+  shown.forEach(function(l){
+    ensureLayerState(l);
+    if(on){ l.off=false; l.frozen=false; }
+    else l.off=true;
+    syncLayerVisible(l);
+  });
   markAutosaveDirty(); refreshLayerUI(); draw();
   toast(shown.length+(shown.length===1?" strat ":" straturi ")+
         (on?"afișate":"ascunse")+
@@ -18014,7 +18142,8 @@ document.getElementById("closeLayers").onclick=function(){
 document.getElementById("addLayer").onclick=function(){
   var n="Strat "+(layers.length+1), i=1;
   while(layerByName(n)) n="Strat "+(layers.length+ ++i);
-  layers.push({name:n,visible:true,slot:layers.length%GRAYS.length});
+  layers.push({name:n,visible:true,off:false,frozen:false,
+    slot:layers.length%GRAYS.length});
   activeLayer=n;
   layerFilter=""; document.getElementById("layerSearch").value="";
   refreshLayerUI();
@@ -19148,7 +19277,7 @@ function exampleVillaProject(){
   var villa;
   try{ villa=perfVilla(); } finally { uid=savedUid; }
   var lyrs=defaultLayers();
-  lyrs.splice(1,0,{name:"Uși/Ferestre",visible:true,slot:1});
+  lyrs.splice(1,0,{name:"Uși/Ferestre",visible:true,off:false,frozen:false,slot:1});
   return {app:"editor-cad-2d",version:6,units:"mm",
     name:"Vilă P+1+Mansardă (exemplu)",
     layers:lyrs,entities:villa.entities,activeLayer:"Pereți",
@@ -19336,6 +19465,11 @@ function rotatePtsAround(pts,cen,deltaDeg){
   });
 }
 function rotateEntity(e,deltaDeg){
+  var ok=rotateEntityInner(e,deltaDeg);
+  if(ok) markEntityDirty(e);
+  return ok;
+}
+function rotateEntityInner(e,deltaDeg){
   if(!canRotate(e)||!deltaDeg) return false;
   if(e.type==="room"||e.type==="object"||e.type==="block"){
     e.rot=normDeg((e.rot||0)+deltaDeg); return true;
@@ -19353,14 +19487,16 @@ function rotateEntity(e,deltaDeg){
     rotatePtsAround(np,cen,deltaDeg);
     entities.forEach(function(o){
       if(o.type!=="wall") return;
+      var movedWall=false;
       [0,1].forEach(function(k){
         if(Math.hypot(o.p1.x-orig[k].x,o.p1.y-orig[k].y)<=1){
-          o.p1.x=np[k].x; o.p1.y=np[k].y;
+          o.p1.x=np[k].x; o.p1.y=np[k].y; movedWall=true;
         }
         if(Math.hypot(o.p2.x-orig[k].x,o.p2.y-orig[k].y)<=1){
-          o.p2.x=np[k].x; o.p2.y=np[k].y;
+          o.p2.x=np[k].x; o.p2.y=np[k].y; movedWall=true;
         }
       });
+      if(movedWall) markEntityDirty(o);
     });
     return true;
   }
@@ -19438,10 +19574,10 @@ function rotateSelection(deltaDeg){
   list.forEach(function(e){
     if(e.type==="room"&&list.length===1&&selWall&&
        selWall.roomId===e.id&&rotateRoomWallEdge(e,selWall.idx,deltaDeg)){
-      done++; edgeDone=true; return;
+      done++; edgeDone=true; markEntityDirty(e); return;
     }
     if(rotateEntity(e,deltaDeg)){
-      done++;
+      done++; markEntityDirty(e);
       if(e.type==="door") doorDone=e;
     }
   });
@@ -19586,14 +19722,19 @@ var DWG_VERSIONS={AC1006:"R10",AC1009:"R11/R12",AC1012:"R13",AC1014:"R14",
   AC1027:"R2013",AC1032:"R2018"};
 var DWG_GLUE_URL="https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.10.0/wasm/libredwg-web.js";
 var DWG_WASM_DIR="https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.10.0/wasm/";
-var DWG_GLUE_FALLBACKS=[
-  "https://unpkg.com/@mlightcad/libredwg-web@0.10.0/wasm/libredwg-web.js"
-];
-var DWG_WASM_FALLBACKS=[
-  "https://unpkg.com/@mlightcad/libredwg-web@0.10.0/wasm/"
-];
 var DWG_TIMEOUT_MS=180000;
-var dwgWorker=null, dwgJob=null, dwgMainModPromise=null;
+var dwgWorker=null, dwgWorkerUrl=null, dwgJob=null,
+    dwgMainModPromise=null;
+function killDwgWorker(worker){
+  try{ worker.terminate(); }catch(e){}
+  if(dwgWorker===worker){
+    dwgWorker=null;
+    if(dwgWorkerUrl){
+      try{ URL.revokeObjectURL(dwgWorkerUrl); }catch(e2){}
+      dwgWorkerUrl=null;
+    }
+  }
+}
 function dwgVersionOf(buf){
   if(!buf||buf.byteLength<6) return null;
   var b=new Uint8Array(buf,0,6);
@@ -19623,7 +19764,7 @@ document.getElementById("dwgCancel").addEventListener("click",function(){
   if(!dwgJob) return;
   dwgJob.cancelled=true;
   if(dwgJob.tick) clearInterval(dwgJob.tick);
-  if(dwgJob.worker){ dwgJob.worker.terminate(); if(dwgWorker===dwgJob.worker) dwgWorker=null; }
+  if(dwgJob.worker) killDwgWorker(dwgJob.worker);
   if(dwgJob.finish) dwgJob.finish(null);
   dwgOverlayHide();
   toast("Deschidere DWG anulată");
@@ -19657,26 +19798,83 @@ function dwgErrorRo(err,ver){
    și întoarce DXF-ul chiar și la cod de eroare (salvare parțială) */
 var DWG_WORKER_SRC=[
 "var mod=null;",
+"function extractWasmLayers(mod,file){",
+"  /* Citirea direct\u0103 a obiectelor LAYER din DWG, peste DXF-ul",
+"     intermediar: dwg_write_dxf poate pierde off/frozen/locked/",
+"     noPlot. Verificat pe @mlightcad/libredwg-web@0.10.0 (e\u0219antioane",
+"     LibreDWG R13..R2018): dynapi expune 'off' (1 = oprit; 'on'",
+"     e\u0219ueaz\u0103), frozen/locked/frozen_in_new/plotflag/flag/color",
+"     {method,index,rgb} \u2014 method 0xC3 = ACI \u00een rgb&0xff, 0xC2 = RGB.",
+"     \u00cen LibreDWG vechi c\u00e2mpul se numea 'on' cu \u00een\u021beles inversat",
+"     (1 = oprit, redenumit \u00een 'off' \u00een 0.13.4), de unde fallback-ul.",
+"     Orice e\u0219ec dynapi = null, conversia r\u0103m\u00e2ne neatins\u0103. */",
+"  if(typeof mod.dwg_read_file!==\"function\"||",
+"     typeof mod.dwg_get_num_objects!==\"function\"||",
+"     typeof mod.dwg_get_object!==\"function\"||",
+"     typeof mod.dwg_object_get_fixedtype!==\"function\"||",
+"     typeof mod.dwg_object_to_object_tio!==\"function\"||",
+"     typeof mod.dwg_dynapi_entity_value!==\"function\") return null;",
+"  var res=null, out=[];",
+"  try{",
+"    res=mod.dwg_read_file(file);",
+"    if(!res||!res.data) return null;",
+"    var dwg=res.data, n=mod.dwg_get_num_objects(dwg);",
+"    function val(tio,f){",
+"      try{",
+"        var r=mod.dwg_dynapi_entity_value(tio,f);",
+"        return (r&&r.success)?r.data:undefined;",
+"      }catch(e){ return undefined; }",
+"    }",
+"    for(var i=0;i<n;i++){",
+"      var obj=mod.dwg_get_object(dwg,i);",
+"      if(!obj||mod.dwg_object_get_fixedtype(obj)!==51) continue;",
+"      var tio=mod.dwg_object_to_object_tio(obj);",
+"      if(!tio) continue;",
+"      var name=val(tio,\"name\");",
+"      if(typeof name!==\"string\"||!name.trim()) continue;",
+"      var offV=val(tio,\"off\"), onV=offV===undefined?",
+"        val(tio,\"on\"):undefined;",
+"      var frzV=val(tio,\"frozen\"), lockV=val(tio,\"locked\"),",
+"          nvpV=val(tio,\"frozen_in_new\"), plotV=val(tio,\"plotflag\"),",
+"          flag=val(tio,\"flag\"), col=val(tio,\"color\");",
+"      var aci=null, rgb=null, colNeg=false;",
+"      if(col&&typeof col===\"object\"){",
+"        var m=(col.method!=null)?col.method:",
+"          (col.rgb!=null?((col.rgb>>>24)&0xff):null);",
+"        if(m===0xc2&&col.rgb!=null) rgb=col.rgb&0xffffff;",
+"        else if(m===0xc3&&col.rgb!=null) aci=col.rgb&0xff;",
+"        else if(col.index!=null&&isFinite(col.index)&&",
+"                col.index!==0&&Math.abs(col.index)!==256){",
+"          if(col.index<0) colNeg=true;",
+"          aci=Math.abs(col.index);",
+"        }",
+"      }",
+"      var off=(offV!==undefined)?!!offV:",
+"        (onV!==undefined)?!!onV:colNeg;",
+"      out.push({name:name.trim(),off:off,",
+"        frozen:frzV!==undefined?!!frzV:!!((flag||0)&1),",
+"        locked:lockV!==undefined?!!lockV:!!((flag||0)&4),",
+"        newVpFrozen:nvpV!==undefined?!!nvpV:!!((flag||0)&2),",
+"        plot:plotV!==undefined?!!plotV:true,",
+"        aci:aci,rgb:rgb,flag:flag==null?null:flag});",
+"    }",
+"    return out.length?out:null;",
+"  }catch(e){ return null; }",
+"  finally{",
+"    if(res&&res.data&&typeof mod.dwg_free===\"function\"){",
+"      try{ mod.dwg_free(res.data); }catch(e2){}",
+"    }",
+"  }",
+"}",
 "self.onmessage=async function(e){",
 "  var d=e.data;",
 "  try{",
 "    if(!mod){",
 "      self.postMessage({stage:'loading'});",
-"      var lastLoadError=null;",
-"      for(var i=0;i<d.glueUrls.length;i++){",
-"        try{",
-"          var glue=await import(d.glueUrls[i]);",
-"          var wasmDir=d.wasmDirs[i];",
-"          mod=await glue.default({",
-"            locateFile:function(f){ return wasmDir+f; },",
-"            print:function(){}, printErr:function(){} });",
-"          break;",
-"        }catch(loadErr){",
-"          lastLoadError=loadErr;",
-"          mod=null;",
-"        }",
-"      }",
-"      if(!mod) throw lastLoadError||new Error('load-error: CDN unavailable');",
+"      var glue=await import(d.glueUrl);",
+"      mod=await glue.default({",
+"        locateFile:function(f){ return d.wasmDir+f; },",
+"        print:function(){}, printErr:function(){} });",
 "    }",
 "    self.postMessage({stage:'converting'});",
 "    mod.FS.writeFile('input.dwg',new Uint8Array(d.buf));",
@@ -19685,11 +19883,13 @@ var DWG_WORKER_SRC=[
 "    catch(err){ thrown=String(err&&err.message||err); }",
 "    var out=null;",
 "    try{ out=mod.FS.readFile('output.dxf'); }catch(e2){}",
+"    var wasmLayers=null;",
+"    if(out&&out.length){ try{ wasmLayers=extractWasmLayers(mod,'input.dwg'); }catch(e5){ wasmLayers=null; } }",
 "    try{ mod.FS.unlink('input.dwg'); }catch(e3){}",
 "    try{ mod.FS.unlink('output.dxf'); }catch(e4){}",
 "    if(out&&out.length){",
 "      var copy=out.slice();",
-"      self.postMessage({stage:'done',code:code,thrown:thrown,dxf:copy.buffer},[copy.buffer]);",
+"      self.postMessage({stage:'done',code:code,thrown:thrown,wasmLayers:wasmLayers,dxf:copy.buffer},[copy.buffer]);",
 "    }else",
 "      self.postMessage({stage:'error',code:code,",
 "        thrown:thrown||('cod '+code+', fără DXF produs')});",
@@ -19705,7 +19905,8 @@ function dwgConvertWorker(job,buf){
     try{
       if(!dwgWorker){
         var blob=new Blob([DWG_WORKER_SRC],{type:"text/javascript"});
-        dwgWorker=new Worker(URL.createObjectURL(blob),{type:"module"});
+        dwgWorkerUrl=URL.createObjectURL(blob);
+        dwgWorker=new Worker(dwgWorkerUrl,{type:"module"});
       }
       worker=dwgWorker;
     }catch(err){ reject(new Error("load-error: worker blocat")); return; }
@@ -19718,7 +19919,7 @@ function dwgConvertWorker(job,buf){
     }
     function fail(err,killWorker){
       if(settled) return; settled=true; cleanup();
-      if(killWorker){ try{ worker.terminate(); }catch(e){} if(dwgWorker===worker) dwgWorker=null; }
+      if(killWorker) killDwgWorker(worker);
       reject(err);
     }
     var timer=setTimeout(function(){
@@ -19740,47 +19941,101 @@ function dwgConvertWorker(job,buf){
       else if(d.stage==="done"){
         if(settled) return; settled=true; cleanup();
         /* modulul poate fi compromis după un abort: worker proaspăt data viitoare */
-        if(d.thrown){ try{ worker.terminate(); }catch(e){} if(dwgWorker===worker) dwgWorker=null; }
-        resolve({dxfBytes:new Uint8Array(d.dxf),code:d.code,thrown:d.thrown});
+        if(d.thrown) killDwgWorker(worker);
+        resolve({dxfBytes:new Uint8Array(d.dxf),code:d.code,
+          thrown:d.thrown,wasmLayers:d.wasmLayers||null});
       }
       else if(d.stage==="error"){
         if(settled) return; settled=true; cleanup();
-        if(d.thrown&&/abort|memory|RuntimeError/i.test(d.thrown)){
-          try{ worker.terminate(); }catch(e){} if(dwgWorker===worker) dwgWorker=null;
-        }
+        if(d.thrown&&/abort|memory|RuntimeError/i.test(d.thrown))
+          killDwgWorker(worker);
         reject(new Error(d.thrown||("cod "+d.code)));
       }
       else if(d.stage==="load-error")
         fail(new Error("load-error: "+d.message),true);
     };
     var copy=buf.slice(0);
-    worker.postMessage({
-      buf:copy,
-      glueUrls:[DWG_GLUE_URL].concat(DWG_GLUE_FALLBACKS),
-      wasmDirs:[DWG_WASM_DIR].concat(DWG_WASM_FALLBACKS)
-    },[copy]);
+    worker.postMessage({buf:copy,glueUrl:DWG_GLUE_URL,wasmDir:DWG_WASM_DIR},[copy]);
   });
+}
+function extractWasmLayers(mod,file){
+  /* Citirea directă a obiectelor LAYER din DWG, peste DXF-ul
+     intermediar: dwg_write_dxf poate pierde off/frozen/locked/
+     noPlot. Verificat pe @mlightcad/libredwg-web@0.10.0 (eșantioane
+     LibreDWG R13..R2018): dynapi expune 'off' (1 = oprit; 'on'
+     eșuează), frozen/locked/frozen_in_new/plotflag/flag/color
+     {method,index,rgb} — method 0xC3 = ACI în rgb&0xff, 0xC2 = RGB.
+     În LibreDWG vechi câmpul se numea 'on' cu înțeles inversat
+     (1 = oprit, redenumit în 'off' în 0.13.4), de unde fallback-ul.
+     Orice eșec dynapi = null, conversia rămâne neatinsă. */
+  if(typeof mod.dwg_read_file!=="function"||
+     typeof mod.dwg_get_num_objects!=="function"||
+     typeof mod.dwg_get_object!=="function"||
+     typeof mod.dwg_object_get_fixedtype!=="function"||
+     typeof mod.dwg_object_to_object_tio!=="function"||
+     typeof mod.dwg_dynapi_entity_value!=="function") return null;
+  var res=null, out=[];
+  try{
+    res=mod.dwg_read_file(file);
+    if(!res||!res.data) return null;
+    var dwg=res.data, n=mod.dwg_get_num_objects(dwg);
+    function val(tio,f){
+      try{
+        var r=mod.dwg_dynapi_entity_value(tio,f);
+        return (r&&r.success)?r.data:undefined;
+      }catch(e){ return undefined; }
+    }
+    for(var i=0;i<n;i++){
+      var obj=mod.dwg_get_object(dwg,i);
+      if(!obj||mod.dwg_object_get_fixedtype(obj)!==51) continue;
+      var tio=mod.dwg_object_to_object_tio(obj);
+      if(!tio) continue;
+      var name=val(tio,"name");
+      if(typeof name!=="string"||!name.trim()) continue;
+      var offV=val(tio,"off"), onV=offV===undefined?
+        val(tio,"on"):undefined;
+      var frzV=val(tio,"frozen"), lockV=val(tio,"locked"),
+          nvpV=val(tio,"frozen_in_new"), plotV=val(tio,"plotflag"),
+          flag=val(tio,"flag"), col=val(tio,"color");
+      var aci=null, rgb=null, colNeg=false;
+      if(col&&typeof col==="object"){
+        var m=(col.method!=null)?col.method:
+          (col.rgb!=null?((col.rgb>>>24)&0xff):null);
+        if(m===0xc2&&col.rgb!=null) rgb=col.rgb&0xffffff;
+        else if(m===0xc3&&col.rgb!=null) aci=col.rgb&0xff;
+        else if(col.index!=null&&isFinite(col.index)&&
+                col.index!==0&&Math.abs(col.index)!==256){
+          if(col.index<0) colNeg=true;
+          aci=Math.abs(col.index);
+        }
+      }
+      var off=(offV!==undefined)?!!offV:
+        (onV!==undefined)?!!onV:colNeg;
+      out.push({name:name.trim(),off:off,
+        frozen:frzV!==undefined?!!frzV:!!((flag||0)&1),
+        locked:lockV!==undefined?!!lockV:!!((flag||0)&4),
+        newVpFrozen:nvpV!==undefined?!!nvpV:!!((flag||0)&2),
+        plot:plotV!==undefined?!!plotV:true,
+        aci:aci,rgb:rgb,flag:flag==null?null:flag});
+    }
+    return out.length?out:null;
+  }catch(e){ return null; }
+  finally{
+    if(res&&res.data&&typeof mod.dwg_free==="function"){
+      try{ mod.dwg_free(res.data); }catch(e2){}
+    }
+  }
 }
 function dwgConvertMain(job,buf){
   /* rezervă dacă workerul e blocat de mediu: conversie pe firul principal
      (interfața îngheață pe durata ei, dar desenul se deschide) */
   dwgStage(job,"Se încarcă convertorul DWG…");
   if(!dwgMainModPromise){
-    var glueUrls=[DWG_GLUE_URL].concat(DWG_GLUE_FALLBACKS);
-    var wasmDirs=[DWG_WASM_DIR].concat(DWG_WASM_FALLBACKS);
-    dwgMainModPromise=(function loadAt(i){
-      if(i>=glueUrls.length)
-        return Promise.reject(new Error("Failed to load LibreDWG (all CDN fallbacks unavailable)"));
-      var wasmDir=wasmDirs[i];
-      return import(glueUrls[i]).then(function(glue){
-        return glue.default({
-          locateFile:function(f){ return wasmDir+f; },
-          print:function(){}, printErr:function(){}});
-      }).catch(function(err){
-        if(i+1<glueUrls.length) return loadAt(i+1);
-        throw err;
-      });
-    })(0);
+    dwgMainModPromise=import(DWG_GLUE_URL).then(function(glue){
+      return glue.default({
+        locateFile:function(f){ return DWG_WASM_DIR+f; },
+        print:function(){}, printErr:function(){}});
+    });
     dwgMainModPromise.catch(function(){ dwgMainModPromise=null; });
   }
   var loadTimeout=new Promise(function(_,reject){
@@ -19799,9 +20054,15 @@ function dwgConvertMain(job,buf){
       catch(err){ thrown=String(err&&err.message||err); dwgMainModPromise=null; }
       var out=null;
       try{ out=mod.FS.readFile("output.dxf"); }catch(e2){}
+      var wasmLayers=null;
+      if(out&&out.length){
+        try{ wasmLayers=extractWasmLayers(mod,"input.dwg"); }
+        catch(e5){ wasmLayers=null; }
+      }
       try{ mod.FS.unlink("input.dwg"); }catch(e3){}
       try{ mod.FS.unlink("output.dxf"); }catch(e4){}
-      if(out&&out.length) return {dxfBytes:out.slice(),code:code,thrown:thrown};
+      if(out&&out.length) return {dxfBytes:out.slice(),code:code,
+        thrown:thrown,wasmLayers:wasmLayers};
       throw new Error(thrown||("cod "+code+", fără DXF produs"));
     });
   });
@@ -19853,7 +20114,8 @@ function openDWG(buf,fileName){
         "conversie parțială ("+(res.thrown||"cod "+res.code)+
         ") — unele elemente pot lipsi":null;
       var out=importDXF(txt,{label:"DWG "+(DWG_VERSIONS[ver]||ver||""),
-                             note:note});
+                             note:note,
+                             wasmLayers:res.wasmLayers||null});
       return done(out);
     });
   }).catch(function(err){
@@ -19895,6 +20157,7 @@ function importJSON(txt){
   if(!o.entities) throw new Error("JSON fără entități");
   pushUndo();
   layers=o.layers&&o.layers.length?o.layers:defaultLayers();
+  layers.forEach(ensureLayerState);
   entities=o.entities; activeLayer=o.activeLayer||layers[0].name;
   levels=o.levels||defaultLevels();
   activeLevelId=o.activeLevelId;
@@ -19960,7 +20223,12 @@ function fnum(n){ return (Math.round(n*1000000)/1000000).toString(); }
 function buildDXF(){
   var out=[], handle=0x10;
   function H(){ return (handle++).toString(16).toUpperCase(); }
-  function pair(c,v){ out.push(c); out.push(String(v)); }
+  function pair(c,v){
+    /* valorile DXF sunt pe o linie: un \r/\n brut (text, nume de
+       strat importat) ar rupe perechile cod/valoare */
+    out.push(c);
+    out.push(String(v).replace(/[\r\n]+/g," "));
+  }
   var modelHandle=H(), paperHandle=H();
 
   /* stiluri de cotă (DIMSTYLE): câte unul pentru fiecare combinație
@@ -20042,18 +20310,18 @@ function buildDXF(){
   layers.forEach(function(l){
     pair(0,"LAYER"); pair(5,H()); pair(330,0);
     pair(100,"AcDbSymbolTableRecord"); pair(100,"AcDbLayerTableRecord");
-    var fs=l.fileState||{};
+    ensureLayerState(l);
     var flags=0;
-    if(!l.visible&&fs.frozen) flags|=1;
-    if(fs.newVpFrozen) flags|=2;
-    if(fs.locked) flags|=4;
+    if(l.frozen) flags|=1;
+    if(l.newVpFrozen) flags|=2;
+    if(l.locked) flags|=4;
     pair(2,l.name); pair(70,flags);
-    pair(62,(l.visible||flags&1?1:-1)*(l.name==="Cote"?4:
+    pair(62,(l.off?-1:1)*(l.name==="Cote"?4:
       (l.color?nearestAci(l.color):ACI[l.slot%ACI.length])));
     if(l.color&&l.name!=="Cote")
       pair(420,parseInt(l.color.slice(1),16));
     pair(6,"Continuous");
-    if(fs.noPlot) pair(290,0);
+    if(l.noPlot) pair(290,0);
   });
   pair(0,"ENDTAB");
   // STYLE (Standard + fonturile din panoul de proprietăți, cu variante bold)
@@ -20513,8 +20781,42 @@ function buildDXF(){
         [1040,fnum(e.dimAngle!=null?e.dimAngle:1e9)],
         [1040,fnum(e.labelPt?e.labelPt.x:1e9)],
         [1040,fnum(e.labelPt?e.labelPt.y:1e9)],
-        [1040,fnum(e.labelRot!=null?e.labelRot:1e9)]
+        [1040,fnum(e.labelRot!=null?e.labelRot:1e9)],
+        [1000,e.dimKind||""],
+        [1040,fnum(e.vertex?e.vertex.x:1e9)],
+        [1040,fnum(e.vertex?e.vertex.y:1e9)]
       ];
+      if(e.dimKind==="angular"&&e.vertex){
+        /* cotă unghiulară: razele din vârf + arcul dintre ele
+           (nu coarda p1-p2 a cotei liniare) */
+        lineEnt(e.vertex,e.p1,dl,pr,e,xd);
+        lineEnt(e.vertex,e.p2,dl,pr,e,xd);
+        var vr=Math.hypot(e.off.x-e.vertex.x,
+          e.off.y-e.vertex.y);
+        if(vr>0){
+          var va1=Math.atan2(e.p1.y-e.vertex.y,
+            e.p1.x-e.vertex.x);
+          var va2=Math.atan2(e.p2.y-e.vertex.y,
+            e.p2.x-e.vertex.x);
+          var vdiff=((va2-va1)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+          var vstart=vdiff<=Math.PI?va1:va2;
+          var vsweep=vdiff<=Math.PI?vdiff:Math.PI*2-vdiff;
+          entHead("ARC",dl,pr); pair(100,"AcDbCircle");
+          pt3(10,ocsPt(e,e.vertex)); pair(40,fnum(vr));
+          extrusionPair(planeNormalOf(e));
+          pair(100,"AcDbArc");
+          var vo=ocsAngle(e,vstart)*180/Math.PI;
+          pair(50,fnum(vo));
+          pair(51,fnum(vo+vsweep*180/Math.PI));
+          pairX(xd);
+        }
+        var ath=dimEm(e);
+        var arot=e.labelRot!=null?e.labelRot:
+          Math.atan2((e.labelPt||e.off).y-e.vertex.y,
+            (e.labelPt||e.off).x-e.vertex.x)*180/Math.PI+90;
+        textEnt(e.labelPt||e.off,dimLabel(e,0),ath,dl,pr,true,
+          "CAD_Sans",arot,e,xd,{h:"center",v:"middle"});
+      }else{
       var s1=g.d1>=0?1:-1, s2=g.d2>=0?1:-1;
       lineEnt({x:e.p1.x+g.nx*s1*gapD,
                y:e.p1.y+g.ny*s1*gapD},
@@ -20544,6 +20846,7 @@ function buildDXF(){
               dimLabel(e,g.len),th,dl,pr,true,
               "CAD_Sans",labelRotDeg,e,xd,
               {h:"center",v:"middle"});
+      }
     }
   });
   pair(0,"ENDSEC");
@@ -21060,7 +21363,8 @@ function parseDimXData(all){
       /* câmpuri adăugate ulterior (lipsesc în fișierele vechi) */
       valScale:num(19),extGap:num(20),extOver:num(21),
       textOverride:str(22),dimAngle:num(23),
-      labelPtX:num(24),labelPtY:num(25),labelRot:num(26)};
+      labelPtX:num(24),labelPtY:num(25),labelRot:num(26),
+      dimKind:str(27),vertexX:num(28),vertexY:num(29)};
     if(!isFinite(out.p1.x)||!isFinite(out.p2.x)||!isFinite(out.off.x))
       return null;
     return out;
@@ -21169,7 +21473,7 @@ function importDXF(txt,opts){
     if(preCur&&preCur.type==="LAYER"&&preCur.name){
       layerTable.push(preCur);
       if(preCur.handle)
-        layerHandleToName[String(preCur.handle).trim().toUpperCase()]=
+        layerHandleToName[normHandle(preCur.handle)]=
           preCur.name;
     }
     if(preCur&&(preCur.type==="DICTIONARY"||preCur.type==="XRECORD"))
@@ -21181,12 +21485,12 @@ function importDXF(txt,opts){
     if(preCur&&preCur.type==="DIMSTYLE"&&preCur.name)
       dimStyleTable[preCur.name]=preCur;
     if(preCur&&preCur.type==="BLOCK_RECORD"&&preCur.name&&preCur.handle)
-      blockRecordNames[String(preCur.handle).trim().toUpperCase()]=
+      blockRecordNames[normHandle(preCur.handle)]=
         preCur.name;
     if(preCur&&preCur.type==="STYLE"&&preCur.name){
       styleTable[preCur.name]=preCur;
       if(preCur.handle)
-        styleByHandle[String(preCur.handle).trim().toUpperCase()]=preCur;
+        styleByHandle[normHandle(preCur.handle)]=preCur;
     }
     if(preCur&&preCur.type==="LTYPE"&&preCur.name)
       ltypeTable[preCur.name]=preCur;
@@ -21239,7 +21543,7 @@ function importDXF(txt,opts){
       }
       if(preCur&&preCur.type==="VIEWPORT"){
         if(pc===331||pc===341)
-          preCur.frozenHandles.push(String(pv).trim().toUpperCase());
+          preCur.frozenHandles.push(normHandle(pv));
         else if(pc===1003)
           preCur.frozenNames.push(String(pv).trim());
         else if(pc===69) preCur.name="Viewport "+pv.trim();
@@ -21264,7 +21568,7 @@ function importDXF(txt,opts){
         if(pc===2) preCur.name=pv.trim();
         else if(pc===331||pc===441)
           (preCur.frozenHandles=preCur.frozenHandles||[])
-            .push(String(pv).trim().toUpperCase());
+            .push(normHandle(pv));
         else if(pc===1003)
           (preCur.frozenNames=preCur.frozenNames||[]).push(pv.trim());
       }
@@ -21274,7 +21578,7 @@ function importDXF(txt,opts){
         else if(pc===41) preCur.size=parseFloat(pv);
         else if(pc===140) preCur.textH=parseFloat(pv);
         else if(pc===271) preCur.prec=parseInt(pv,10);
-        else if(pc===342) preCur.blk=pv.trim().toUpperCase();
+        else if(pc===342) preCur.blk=normHandle(pv);
         else if(pc===42) preCur.extGap=parseFloat(pv);   /* DIMEXO */
         else if(pc===44) preCur.extOver=parseFloat(pv);  /* DIMEXE */
         else if(pc===144) preCur.lfac=parseFloat(pv);    /* DIMLFAC */
@@ -21307,7 +21611,7 @@ function importDXF(txt,opts){
             .push(parseInt(pv,10)||0);
         else if(pc===340)
           (preCur.styleRefs=preCur.styleRefs||[])
-            .push(String(pv).trim().toUpperCase());
+            .push(normHandle(pv));
       }
     }
   }
@@ -21352,16 +21656,8 @@ function importDXF(txt,opts){
   });
   importLtMap=complexLt; /* propsFromDXF: linie de bază, fără simboluri */
   /* scara spre mm după unitățile desenului (editorul lucrează în mm) */
-  var UNIT_MM={
-    0:1,1:25.4,2:304.8,3:1609344,4:1,5:10,6:1000,7:1000000,
-    8:0.0000254,9:0.0254,10:914.4,11:1e-10,12:1e-9,13:1e-6,
-    14:100,15:10000,16:100000,17:1e9,18:149597870700000,
-    19:9460730472580800000,20:30856775814913673000
-  };
-  var UNIT_NAME={1:"inch",2:"picioare",3:"mile",5:"cm",6:"m",7:"km",
-    8:"microinch",9:"mil",10:"yarzi",11:"angstrom",12:"nanometri",
-    13:"micrometri",14:"decimetri",15:"decametri",16:"hectometri",
-    17:"gigametri",18:"unități astronomice",19:"ani lumină",20:"parseci"};
+  var UNIT_MM={1:25.4,2:304.8,4:1,5:10,6:1000,7:1000000,8:0.0254,9:0.001,10:914.4};
+  var UNIT_NAME={1:"inch",2:"picioare",5:"cm",6:"m",7:"km",8:"miimi de inch",9:"mi",10:"yarzi"};
   var unitScale=UNIT_MM[insunits]||1;
   var newLayers={}, newEntities=[], skipped={}, paperSkipped=0, insertCount=0;
   var idiag={label:label,insunits:insunits,unitScale:unitScale,types:{},
@@ -21373,6 +21669,7 @@ function importDXF(txt,opts){
     hatchSolid:0,hatchBg:0,hatchGradient:0,hatchPatternLines:0,
     layerStates:{table:0,off:0,frozen:0,locked:0,noPlot:0,hidden:0,
       newVpFrozen:0,currentLayer:clayerName,savedStates:0,
+      wasmLayers:0,wasmOff:0,wasmFrozen:0,dxfOff:0,dxfFrozen:0,
       savedStateNames:[],viewports:0,viewportFrozenLayers:0},
     textHRaw:[],headerDim:headerDim,dimStyleTable:dimStyleTable,
     extMin:extMin,extMax:extMax,frame:null,
@@ -21388,47 +21685,112 @@ function importDXF(txt,opts){
   var layerCanon={};
   function ensureLayer(name){
     name=(name||"0").trim()||"0";
+    if(name==="0") name="Pereți";
     var key=name.toLowerCase();
     if(layerCanon[key]) return layerCanon[key];
     if(!newLayers[name])
-      newLayers[name]={name:name,visible:true,slot:Object.keys(newLayers).length%GRAYS.length};
+      newLayers[name]={name:name,visible:true,off:false,frozen:false,
+        slot:Object.keys(newLayers).length%GRAYS.length};
     layerCanon[key]=name;
     return name;
   }
+  /* straturile citite direct din DWG prin WASM (opts.wasmLayers,
+     vezi extractWasmLayers) se fuzionează peste tabelul din DXF:
+     dwg_write_dxf poate pierde off/frozen/locked/noPlot, citirea
+     directă a obiectelor LAYER nu. Contoarele DXF se iau înainte
+     de fuziune, ca diagnosticul să arate ce a adus fiecare sursă. */
+  (function(){
+    var seenDxf={};
+    layerTable.forEach(function(lt){
+      if(!lt||!lt.name) return;
+      var k=lt.name.toLowerCase();
+      if(seenDxf[k]) return;
+      seenDxf[k]=true;
+      if(lt.color!=null&&lt.color<0) idiag.layerStates.dxfOff++;
+      if(lt.flags&1) idiag.layerStates.dxfFrozen++;
+    });
+    if(!Array.isArray(opts.wasmLayers)||!opts.wasmLayers.length)
+      return;
+    var ltByLower={}, seenWasm={};
+    layerTable.forEach(function(lt){
+      if(lt&&lt.name&&!ltByLower[lt.name.toLowerCase()])
+        ltByLower[lt.name.toLowerCase()]=lt;
+    });
+    /* plotflag e 0 pe toate straturile în DWG-urile vechi
+       (R13/R14, câmpul nu exista): atunci nu spune nimic despre
+       plot și nu-l aplicăm, altfel nimic nu s-ar tipări */
+    var anyPlot=opts.wasmLayers.some(function(w){
+      return w&&w.plot; });
+    opts.wasmLayers.forEach(function(w){
+      if(!w||!w.name) return;
+      var key=String(w.name).trim().toLowerCase();
+      if(!key||seenWasm[key]) return;
+      seenWasm[key]=true;
+      idiag.layerStates.wasmLayers++;
+      if(w.off) idiag.layerStates.wasmOff++;
+      if(w.frozen) idiag.layerStates.wasmFrozen++;
+      var lt=ltByLower[key];
+      if(!lt){
+        lt={type:"LAYER",name:String(w.name).trim(),flags:0,color:7};
+        layerTable.push(lt); ltByLower[key]=lt;
+      }
+      var aciMag=(w.aci!=null&&w.aci>=1&&w.aci<=255)?w.aci:
+        (lt.color!=null&&lt.color!==0?Math.abs(lt.color):7);
+      lt.color=w.off?-aciMag:aciMag;
+      lt.flags=(lt.flags||0)&~7;
+      if(w.frozen) lt.flags|=1;
+      if(w.newVpFrozen) lt.flags|=2;
+      if(w.locked) lt.flags|=4;
+      if(anyPlot) lt.plot=!!w.plot;
+      if(w.rgb!=null&&isFinite(w.rgb)) lt.trueColor=w.rgb&0xffffff;
+      else if(w.aci!=null) delete lt.trueColor;
+    });
+  })();
   /* straturile din tabel întâi: vizibilitate + culoare ca în fișier.
      Stări DXF: culoare negativă (62) = strat oprit (off); flag 70
      bit1 = înghețat (frozen), bit4 = blocat (locked, rămâne
-     vizibil); 290=0 = nu se tipărește (rămâne vizibil pe ecran);
-     Defpoints nu se afișează niciodată. Off + frozen = ascunse,
-     ca în FastView/AutoCAD. */
+     vizibil); 290=0 = nu se tipărește (rămâne vizibil pe ecran).
+     Defpoints e vizibil pe ecran și doar non-plotting, ca în
+     AutoCAD — nu se ascunde automat. off/frozen sunt stări curente
+     separate; visible e derivat. Duplicatele de caz din tabel se
+     numără o singură dată. */
+  var seenTableLayers={};
   layerTable.forEach(function(lt){
     var nm=ensureLayer(lt.name), L=newLayers[nm];
+    var lk=nm.toLowerCase(), first=!seenTableLayers[lk];
+    seenTableLayers[lk]=true;
     var aci=Math.abs(lt.color||7);
     var off=lt.color!=null&&lt.color<0;
     var frozen=!!(lt.flags&1);
-    var defpoints=lt.name.toLowerCase()==="defpoints";
-    idiag.layerStates.table++;
-    if(off) idiag.layerStates.off++;
-    if(frozen) idiag.layerStates.frozen++;
-    if(lt.flags&4) idiag.layerStates.locked++;
-    if(lt.plot===false) idiag.layerStates.noPlot++;
-    if(lt.flags&2) idiag.layerStates.newVpFrozen++;
-    if(off||frozen||defpoints){
-      L.visible=false;
-      idiag.layerStates.hidden++;
+    var defpoints=lk==="defpoints";
+    if(first){
+      idiag.layerStates.table++;
+      if(off) idiag.layerStates.off++;
+      if(frozen) idiag.layerStates.frozen++;
+      if(lt.flags&4) idiag.layerStates.locked++;
+      if(lt.plot===false) idiag.layerStates.noPlot++;
+      if(lt.flags&2) idiag.layerStates.newVpFrozen++;
+      if((off||frozen)&&layerIsVisible(L))
+        idiag.layerStates.hidden++;
     }
+    L.off=off; L.frozen=frozen; syncLayerVisible(L);
+    L.locked=!!(lt.flags&4);
+    L.noPlot=lt.plot===false||defpoints;
+    L.newVpFrozen=!!(lt.flags&2);
     L.fileState={inTable:true,off:off,frozen:frozen,
-      locked:!!(lt.flags&4),noPlot:lt.plot===false,
+      locked:!!(lt.flags&4),noPlot:lt.plot===false||defpoints,
       newVpFrozen:!!(lt.flags&2),defpoints:defpoints,
-      current:false,vpFrozen:0};
+      current:false,vpFrozen:(L.fileState&&L.fileState.vpFrozen)||0};
     if(lt.trueColor!=null&&isFinite(lt.trueColor)&&lt.trueColor>=0)
       L.color="#"+("000000"+(lt.trueColor&0xffffff).toString(16)).slice(-6);
-    else if((aci>=1&&aci<=6)||(aci>=10&&aci<=249)) L.color=aciHex(aci);
+    else if((aci>=1&&aci<=6)||aci===8||aci===9||
+            (aci>=10&&aci<=255)) L.color=aciHex(aci);
   });
   function canonLayerName(raw){
     if(raw==null) return null;
     var name=String(raw).trim();
     if(!name) return null;
+    if(name==="0") return "Pereți";
     return layerCanon[name.toLowerCase()]||name;
   }
   var clayerCanon=canonLayerName(clayerName);
@@ -21440,7 +21802,7 @@ function importDXF(txt,opts){
   var objectByHandle={};
   objectRecords.forEach(function(rec){
     if(rec.handle)
-      objectByHandle[String(rec.handle).trim().toUpperCase()]=rec;
+      objectByHandle[normHandle(rec.handle)]=rec;
   });
   function dictEntries(rec){
     var out=[], pending=null;
@@ -21448,7 +21810,7 @@ function importDXF(txt,opts){
       if(pr[0]===3) pending=String(pr[1]).trim();
       else if((pr[0]===350||pr[0]===360)&&pending!=null){
         out.push({name:pending,
-          handle:String(pr[1]).trim().toUpperCase()});
+          handle:normHandle(pr[1])});
         pending=null;
       }
     });
@@ -21456,41 +21818,75 @@ function importDXF(txt,opts){
   }
   function parseLayerStateRecord(name,rec){
     var st={name:name,description:"",mask:0,hidden:false,
-      currentLayer:null,entries:[]};
-    var cur=null;
-    (rec.all||[]).forEach(function(pr){
-      var code=pr[0], val=pr[1];
+      currentLayer:null,entries:[],missing:0};
+    var cur=null, skipEntry=false;
+    /* antetul AcDbObject (reactors, 330 spre dicționarul părinte)
+       se sare până la 100 AcDbXrecord, dacă marcajul există;
+       XDATA (1001) încheie payload-ul */
+    var pairs=rec.all||[], inPayload=true;
+    for(var q=0;q<pairs.length;q++)
+      if(pairs[q][0]===100&&
+         String(pairs[q][1]).trim()==="AcDbXrecord"){
+        inPayload=false; break;
+      }
+    for(var i=0;i<pairs.length;i++){
+      var code=pairs[i][0], val=pairs[i][1];
+      if(code===1001) break;
+      if(!inPayload){
+        if(code===100&&String(val).trim()==="AcDbXrecord")
+          inPayload=true;
+        continue;
+      }
       if(code===330||code===8){
         var rawName=code===330?
-          layerHandleToName[String(val).trim().toUpperCase()]:
+          layerHandleToName[normHandle(val)]:
           String(val).trim();
         if(rawName){
           cur={layer:canonLayerName(rawName),flags:0};
-          st.entries.push(cur);
-        }else cur=null;
-        return;
+          st.entries.push(cur); skipEntry=false;
+        }else{
+          /* handle spre un strat absent: intrarea se sare întreagă
+             (altfel codurile ei, ex. 290, corup starea) și se numără */
+          cur=null; skipEntry=true; st.missing++;
+        }
+        continue;
       }
+      /* antetul stării: 91 mască, 301 descriere, 302 strat curent,
+         290 = starea însăși e ascunsă (doar înainte de prima intrare) */
+      if(code===91){ st.mask=parseInt(val,10)||0; continue; }
+      if(code===301){ st.description=String(val).trim(); continue; }
+      if(code===302){ st.currentLayer=canonLayerName(val); continue; }
+      if(skipEntry) continue;
       if(!cur){
-        if(code===91) st.mask=parseInt(val,10)||0;
-        else if(code===301) st.description=String(val).trim();
-        else if(code===290) st.hidden=parseInt(val,10)!==0;
-        else if(code===302) st.currentLayer=canonLayerName(val);
-        return;
+        if(code===290) st.hidden=parseInt(val,10)!==0;
+        continue;
       }
-      if(code===90) cur.flags=parseInt(val,10)||0;
+      /* |=, nu =: un 62 negativ înainte de 90 nu-și pierde bitul off */
+      if(code===90) cur.flags|=(parseInt(val,10)||0);
       else if(code===62){
         var aci2=parseInt(val,10);
         if(aci2<0){ cur.flags|=1; aci2=-aci2; }
         if(aci2>=1&&aci2<=255) cur.colorHex=aciHex(aci2);
       }
-      else if(code===92||code===420){
-        var tc=parseInt(val,10);
-        if(isFinite(tc))
+      else if(code===420){
+        var tc420=parseInt(val,10);
+        if(isFinite(tc420)&&tc420>=0)
+          cur.colorHex="#"+("000000"+(tc420&0xffffff).toString(16)).slice(-6);
+      }
+      else if(code===92){
+        /* AcCmEntityColor: octetul de sus e metoda —
+           0xC2 = RGB truecolor, 0xC3 = index ACI, altfel ignorăm */
+        var tc=parseInt(val,10), method=(tc>>>24)&0xff;
+        if(method===0xc2)
           cur.colorHex="#"+("000000"+(tc&0xffffff).toString(16)).slice(-6);
+        else if(method===0xc3){
+          var aci92=tc&0xff;
+          if(aci92>=1&&aci92<=255) cur.colorHex=aciHex(aci92);
+        }
       }
       else if(code===370) cur.lineweight=parseInt(val,10);
       else if(code===440) cur.transparency=parseInt(val,10);
-    });
+    }
     if(st.mask&0x8000) st.hidden=true;
     return st;
   }
@@ -21658,6 +22054,12 @@ function importDXF(txt,opts){
           dent.labelRot=xd.labelRot;
           dent.labelRotExact=true;
         }
+        if(xd.dimKind==="angular"&&isFinite(xd.vertexX)&&
+           Math.abs(xd.vertexX)<1e8&&isFinite(xd.vertexY)&&
+           Math.abs(xd.vertexY)<1e8){
+          dent.dimKind="angular";
+          dent.vertex={x:xd.vertexX,y:xd.vertexY};
+        }
         if(xd.color) dent.color=xd.color;
         if(xd.lw>0) dent.lw=xd.lw;
         if(xd.ltype) dent.ltype=xd.ltype;
@@ -21720,8 +22122,17 @@ function importDXF(txt,opts){
       }
       else if(cur.type==="ARC"&&d[10]){
         var ai=fromOcs(10);
-        var aa1=localAngleFromOcs(numC(50,0),ai.plane,ai.basis);
+        /* capetele se calculează în OCS și se proiectează în plan:
+           la normală oglindită (0,0,-1) arcul se parcurge invers
+           în XY, deci a1/a2 se inversează — sweep-ul de 90° rămâne
+           90°, nu complementul de 270° */
+        var aStart=localAngleFromOcs(numC(50,0),ai.plane,ai.basis);
         var sweepDeg=((numC(51,0)-numC(50,0))%360+360)%360;
+        var apl=PLANES[ai.plane], apn=vCross(apl.u,apl.v);
+        var aOrient=ai.basis.z[0]*apn[0]+ai.basis.z[1]*apn[1]+
+          ai.basis.z[2]*apn[2];
+        var aa1=aOrient>=0?aStart:
+          aStart-sweepDeg*Math.PI/180;
         addEnt(setPlaneBase({id:nid(),type:"arc",c:ai.pt,
           r:parseFloat(d[40][0])||0,
           a1:aa1,a2:aa1+sweepDeg*Math.PI/180,layer:layer},ai));
@@ -21741,10 +22152,7 @@ function importDXF(txt,opts){
           mseg.pairs.forEach(function(pr){
             if(pr[0]===3||pr[0]===1) rawText+=String(pr[1]);
           });
-        }else{
-          rawText=(d[3]||[]).map(function(x){ return String(x); }).join("")+
-            (d[1]||[""])[0];
-        }
+        }else rawText=(d[1]||[""])[0];
         var t=cleanDxfText(rawText,isMText);
         var hRaw=parseFloat(segFirst(tseg,40)||
           (d[40]||["0"])[0])||0;
@@ -21756,17 +22164,16 @@ function importDXF(txt,opts){
           if(isMText){
             /* MTEXT: inserarea e WCS, ancora e attachment point
                (71), direcția e vectorul 11/21/31 când există;
-               altfel rotația cod 50 este în radiani conform DXF */
+               altfel rotația cod 50, în grade în fișierele reale
+               (referința DXF spune greșit radiani) */
             var mp=segPoint(mseg,10)||
               {x:numC(10,0),y:numC(20,0),z:numC(30,0)};
             var mloc=wcsToLocal(tplane,mp);
             insPt={pt:mloc.pt,base:mloc.base,plane:tplane,basis:tbasis};
-            var attach=parseInt(segFirst(mseg,71)||(d[71]||["1"])[0],10)||1;
+            var attach=parseInt(segFirst(mseg,71)||"1",10)||1;
             alignH=["left","center","right"][(attach-1)%3];
             alignV=attach<=3?"top":attach<=6?"middle":"bottom";
             var dirV=segPoint(mseg,11);
-            if(!dirV&&d[11]&&d[21])
-              dirV={x:numC(11,0),y:numC(21,0),z:numC(31,0)};
             if(dirV&&(Math.abs(dirV.x)>1e-12||
                       Math.abs(dirV.y)>1e-12||
                       Math.abs(dirV.z)>1e-12)){
@@ -21777,8 +22184,8 @@ function importDXF(txt,opts){
                 180/Math.PI;
               idiag.mtextDirection++;
             }else{
-              var mrot=parseFloat(segFirst(mseg,50)||(d[50]||["0"])[0])||0;
-              rotDeg=localAngleFromOcs(mrot*180/Math.PI,tplane,tbasis)*180/Math.PI;
+              var mrot=parseFloat(segFirst(mseg,50)||"0")||0;
+              rotDeg=localAngleFromOcs(mrot,tplane,tbasis)*180/Math.PI;
             }
           }else{
             /* TEXT/ATTRIB: punctele sunt OCS; la justificare nenulă
@@ -21790,10 +22197,7 @@ function importDXF(txt,opts){
               (d[cur.type==="ATTRIB"?74:73]||["0"])[0],10)||0;
             if(hJust===1) alignH="center";
             else if(hJust===2) alignH="right";
-            else if(hJust===3||hJust===4||hJust===5){
-              alignH="center";
-              if(hJust===4) alignV="middle";
-            }
+            else if(hJust===4){ alignH="center"; alignV="middle"; }
             if(alignV!=="middle")
               alignV=vJust===1?"bottom":vJust===2?"middle":
                 vJust===3?"top":"baseline";
@@ -21825,7 +22229,7 @@ function importDXF(txt,opts){
           addEnt(te);
         }
       }
-      else if(cur.type==="DIMENSION"){
+      else if(cur.type==="DIMENSION"&&d[13]&&d[14]){
         idiag.dimTotal++;
         var dimType70=(parseInt((d[70]||["0"])[0],10)||0)&7;
         idiag.dimTypes[dimType70]=(idiag.dimTypes[dimType70]||0)+1;
@@ -21838,26 +22242,16 @@ function importDXF(txt,opts){
              Math.abs(parseFloat((d[pr[1]]||["0"])[0])||0)<1e-9)
             idiag.dimOriginPts++;
         });
+        var da={x:numC(13,0),y:numC(23,0),z:numC(33,0)};
+        var db={x:numC(14,0),y:numC(24,0),z:numC(34,0)};
         var dn=extrusionN(), dbasis=ocsBasis(dn);
-        var da=d[13]?{x:numC(13,0),y:numC(23,0),z:numC(33,0)}:
-          (d[10]?wcsOfOcs(
-            {x:numC(10,0),y:numC(20,0),z:numC(30,0)},dbasis):null);
-        var db=d[14]?{x:numC(14,0),y:numC(24,0),z:numC(34,0)}:
-          (d[15]?{x:numC(15,0),y:numC(25,0),z:numC(35,0)}:null);
-        if(!da&&!d[10]){ countSkipped("DIMENSION (origine lipsă)"); cur=null; return; }
-        if(!da) da={x:numC(10,0),y:numC(20,0),z:numC(30,0)};
-        if(!db){
-          db=d[11]?wcsOfOcs(
-            {x:numC(11,0),y:numC(21,0),z:numC(31,0)},dbasis):
-            {x:da.x,y:da.y,z:da.z};
-        }
         var dplane=(d[210]||d[220]||d[230])?
           planeFromNormal(dn):planeForWcsPts([da,db]);
         var d1=wcsToLocal(dplane,da), d2=wcsToLocal(dplane,db);
         var doff=d[10]?wcsToLocal(dplane,
-          wcsOfOcs({x:numC(10,0),y:numC(20,0),z:numC(30,0)},dbasis)).pt:d1.pt;
+          {x:numC(10,0),y:numC(20,0),z:numC(30,0)}).pt:d1.pt;
         var dent2=setPlaneBase({id:nid(),type:"dimension",
-          p1:d1.pt,p2:d2.pt,off:doff,layer:"Cote"},
+          p1:d1.pt,p2:d2.pt,off:doff,layer:layer},
           {plane:dplane,base:d1.base});
         /* blocul-imagine anonim al cotei (cod 2, *D…): geometria lui
            e aceeași cotă desenată — dacă apare și ca INSERT, nu se
@@ -21893,10 +22287,6 @@ function importDXF(txt,opts){
           dent2.dimKind="angular";
           dent2.vertex=wcsToLocal(dplane,
             {x:numC(15,0),y:numC(25,0),z:numC(35,0)}).pt;
-        }else if(dimType70===3){
-          dent2.dimKind="diameter";
-        }else if(dimType70===4){
-          dent2.dimKind="radial";
         }
         /* Stilul cotei, în unități de desen: DIMSCALE (40) scalează
            DIMASZ (41), DIMEXO (42), DIMEXE (44), DIMTXT (140);
@@ -21931,7 +22321,7 @@ function importDXF(txt,opts){
         if(!dst&&headerDim["$DIMBLK"]!=null)
           blkName=String(headerDim["$DIMBLK"]).trim();
         if(ovr[342]!=null)
-          blkName=blockRecordNames[String(ovr[342]).trim().toUpperCase()];
+          blkName=blockRecordNames[normHandle(ovr[342])];
         var dimSize=dimStyleVal(41,dst?dst.size:null,"$DIMASZ");
         var dimTextH=dimStyleVal(140,dst?dst.textH:null,"$DIMTXT");
         var dimExtGapV=dimStyleVal(42,dst?dst.extGap:null,"$DIMEXO");
@@ -22001,7 +22391,6 @@ function importDXF(txt,opts){
         if(textHorizontal) idiag.dimLabelHorizontal++;
         else idiag.dimLabelAligned++;
         addEnt(dent2);
-        ensureLayer("Cote");
       }
       else if(cur.type==="HATCH"){
         var hd=parseHatchDXF(cur.all||[]);
@@ -22073,6 +22462,13 @@ function importDXF(txt,opts){
         var ratio=parseFloat((d[40]||["1"])[0])||1;
         var a1=parseFloat((d[41]||["0"])[0]), a2=parseFloat((d[42]||["6.283185307"])[0]);
         if(a2<=a1) a2+=Math.PI*2;
+        /* normală opusă planului (oglindit): parametrul se
+           parcurge invers față de axa mare proiectată */
+        var en3=extrusionN(), epln=vCross(PLANES[eplane].u,
+          PLANES[eplane].v);
+        if(en3[0]*epln[0]+en3[1]*epln[1]+en3[2]*epln[2]<0){
+          var ea1=-a2, ea2=-a1; a1=ea1; a2=ea2;
+        }
         var majLen=Math.hypot(maj3.x,maj3.y,maj3.z);
         var majU=maj3.x*epl.u[0]+maj3.y*epl.u[1]+maj3.z*epl.u[2];
         var majV=maj3.x*epl.v[0]+maj3.y*epl.v[1]+maj3.z*epl.v[2];
@@ -22424,27 +22820,42 @@ function importDXF(txt,opts){
         }
         if(v==="POLYLINE"){
           flush();
-          polylineCtx={pts:[],layer:null,rawLayer:"0",closed:false,d:{},
-                       block:curBlock};
+          polylineCtx={pts:[],layer:null,rawLayer:"0",closed:false,
+                       flags:0,d:{},block:curBlock};
           cur=null; continue;
         }
         if(v==="VERTEX"&&polylineCtx){
+          /* vârful se închide abia la următorul VERTEX/SEQEND:
+             bulge-ul (42) poate veni după 10/20/30 */
           if(cur&&cur.type==="VERTEX"&&cur.pendingX!=null&&cur.pendingY!=null)
-            polylineCtx.pts.push({x:cur.pendingX,y:cur.pendingY,z:0,
-                                  bulge:cur.pendingBulge||0});
-          cur={type:"VERTEX",d:{},pts:[],pendingBulge:0}; continue;
+            polylineCtx.pts.push({x:cur.pendingX,y:cur.pendingY,
+              z:cur.pendingZ||0,bulge:cur.pendingBulge||0});
+          cur={type:"VERTEX",d:{},pts:[],pendingBulge:0,pendingZ:0};
+          continue;
         }
         if(v==="SEQEND"&&polylineCtx){
           idiag.types.POLYLINE=(idiag.types.POLYLINE||0)+1;
           if(cur&&cur.type==="VERTEX"&&cur.pendingX!=null&&cur.pendingY!=null)
-            polylineCtx.pts.push({x:cur.pendingX,y:cur.pendingY,z:0,
-                                  bulge:cur.pendingBulge||0});
+            polylineCtx.pts.push({x:cur.pendingX,y:cur.pendingY,
+              z:cur.pendingZ||0,bulge:cur.pendingBulge||0});
           flush();
           if(polylineCtx.d[60]&&
              parseInt(polylineCtx.d[60][0],10)===1){
             idiag.invisible++;
             skipped["invizibilă (cod 60)"]=
               (skipped["invizibilă (cod 60)"]||0)+1;
+          }
+          else if(polylineCtx.flags&8){
+            /* polilinie 3D: vârfurile sunt WCS, nu OCS — o sărim
+               raportat, nu o desenăm zigzag în plan */
+            skipped["POLYLINE 3D (70&8)"]=
+              (skipped["POLYLINE 3D (70&8)"]||0)+1;
+          }
+          else if(polylineCtx.flags&(16|64)){
+            /* polyface / polygon mesh: vârfurile + fețele (71-74)
+               nu sunt o polilinie — sărit raportat */
+            skipped["POLYLINE mesh (70&16/64)"]=
+              (skipped["POLYLINE mesh (70&16/64)"]||0)+1;
           }
           else if(polylineCtx.pts.length>=2){
             /* vârfurile POLYLINE sunt OCS, cu normala din antet */
@@ -22493,7 +22904,10 @@ function importDXF(txt,opts){
     if(section!=="ENTITIES"&&section!=="BLOCKS") continue;
     if(polylineCtx&&!cur){
       if(code===8){ polylineCtx.layer=val; polylineCtx.rawLayer=val.trim()||"0"; }
-      if(code===70) polylineCtx.closed=!!(parseInt(val,10)&1);
+      if(code===70){
+        polylineCtx.flags=parseInt(val,10)||0;
+        polylineCtx.closed=!!(polylineCtx.flags&1);
+      }
       if([6,60,62,370,420,440,210,220,230].indexOf(code)>=0)
         (polylineCtx.d[code]=polylineCtx.d[code]||[]).push(val);
       continue;
@@ -22501,13 +22915,9 @@ function importDXF(txt,opts){
     if(!cur) continue;
     if(cur.type==="VERTEX"){
       if(code===10) cur.pendingX=parseFloat(val);
-      if(code===20&&cur.pendingX!=null) cur.pendingY=parseFloat(val);
+      if(code===20) cur.pendingY=parseFloat(val);
+      if(code===30) cur.pendingZ=parseFloat(val)||0;
       if(code===42) cur.pendingBulge=parseFloat(val)||0;
-      if(code===30&&cur.pendingX!=null&&cur.pendingY!=null){
-        polylineCtx.pts.push({x:cur.pendingX,y:cur.pendingY,
-          z:parseFloat(val)||0,bulge:cur.pendingBulge||0});
-        cur.pendingX=null; cur.pendingY=null; cur.pendingBulge=0;
-      }
       continue;
     }
     (cur.d[code]=cur.d[code]||[]).push(val);
@@ -22679,10 +23089,24 @@ function importDXF(txt,opts){
         Object.keys(def.skipped).forEach(function(t){
           skipped[t]=(skipped[t]||0)+def.skipped[t];
         });
+        var inhLayer=e.__layer0?inherit.layer:e.layer;
+        var nextParents=(inherit.parents||[]).slice();
+        if(inhLayer&&nextParents.indexOf(inhLayer)<0)
+          nextParents.push(inhLayer);
+        /* BYBLOCK (62=0) moștenește culoarea efectivă a
+           INSERT-ului: culoarea lui explicită, sau — când INSERT-ul
+           e BYLAYER — culoarea stratului lui de inserare */
+        var inhColor=e.color||inherit.color;
+        if(!inhColor&&inhLayer&&newLayers[inhLayer]){
+          var insL=newLayers[inhLayer];
+          inhColor=insL.name==="Cote"?TURQ_CANON:
+            (insL.color||GRAYS[insL.slot%GRAYS.length]);
+        }
         var inh={
-          layer:e.__layer0?inherit.layer:e.layer,
-          color:e.color||inherit.color,
-          ltype:e.ltype||inherit.ltype
+          layer:inhLayer,
+          color:inhColor,
+          ltype:e.ltype||inherit.ltype,
+          parents:nextParents
         };
         var cs=Math.cos(e.rot), sn=Math.sin(e.rot);
         for(var row=0;row<e.rows;row++)
@@ -22714,6 +23138,15 @@ function importDXF(txt,opts){
         }
         c.id=nid();
         if(c.__layer0&&inherit.layer) c.layer=inherit.layer;
+        /* straturile INSERT-urilor părinte (altele decât stratul
+           propriu): dacă unul e frozen, tot blocul dispare, ca în
+           AutoCAD; off pe părinte ascunde doar copiii pe "0", care
+           au moștenit deja stratul părintelui mai sus */
+        var extraParents=(inherit.parents||[]).filter(function(pn){
+          return pn&&pn!==c.layer;
+        });
+        if(extraParents.length) c.parentLayers=extraParents;
+        else delete c.parentLayers;
         if(c.__byBlock&&inherit.color) c.color=inherit.color;
         if(c.__ltByBlock&&inherit.ltype) c.ltype=inherit.ltype;
         if(c.type==="hatch"&&c.bgByBlock&&inherit.color){
@@ -22729,7 +23162,7 @@ function importDXF(txt,opts){
     });
   }
   expandList(newEntities,[unitScale,0,0,unitScale,0,0],unitScale,0,"top",
-             {layer:null,color:null,ltype:null},0);
+             {layer:null,color:null,ltype:null,parents:[]},0);
   try{
     idiag.paperSkipped=paperSkipped;
     idiag.insertCount=insertCount;
@@ -22745,9 +23178,11 @@ function importDXF(txt,opts){
       .map(function(k){ return k+"×"+blockDefLists[k].length; });
     idiag.blockDefTotal=Object.keys(blockDefLists).reduce(
       function(s,k){ return s+blockDefLists[k].length; },0);
+    var nlMap=new Map();
+    Object.keys(newLayers).forEach(function(k){
+      nlMap.set(k,newLayers[k]); });
     idiag.entsOnHiddenLayers=outEntities.filter(function(e){
-      var L=newLayers[e.layer];
-      return L&&!L.visible;
+      return !entLayerVisible(e,nlMap);
     }).length;
     var th=idiag.textHRaw.slice().sort(function(a,b){ return a-b; });
     idiag.textHRawN=th.length;
@@ -22766,21 +23201,36 @@ function importDXF(txt,opts){
   }
   Object.keys(newLayers).forEach(function(k){
     var L=newLayers[k];
+    var isDef=k.toLowerCase()==="defpoints";
     if(!L.fileState)
       L.fileState={inTable:false,off:false,frozen:false,locked:false,
-        noPlot:false,newVpFrozen:false,defpoints:false,
+        noPlot:isDef,newVpFrozen:false,defpoints:isDef,
         current:clayerCanon===k,vpFrozen:0};
-    else if(clayerCanon===k) L.fileState.current=true;
+    else{
+      if(clayerCanon===k) L.fileState.current=true;
+      if(isDef){
+        L.fileState.defpoints=true;
+        L.fileState.noPlot=true;
+      }
+    }
+    if(isDef) L.noPlot=true; /* vizibil pe ecran, fără plot */
+    ensureLayerState(L);
   });
   pushUndo();
   layers=Object.keys(newLayers).map(function(k){return newLayers[k];});
-  if(!layerByName("Cote")) layers.push({name:"Cote",visible:true,slot:0});
+  /* fără strat gol „Cote" la import: se creează la prima cotă nouă
+     desenată aici / convertMeasureToDim, dacă lipsește */
   entities=outEntities;
   importedLayerStates=parsedLayerStates;
   importedViewportFreezes=parsedViewportFreezes;
   importedLayerSource={label:label,currentLayer:clayerCanon,
     table:idiag.layerStates.table,off:idiag.layerStates.off,
-    frozen:idiag.layerStates.frozen,locked:idiag.layerStates.locked};
+    frozen:idiag.layerStates.frozen,locked:idiag.layerStates.locked,
+    wasmLayers:idiag.layerStates.wasmLayers,
+    wasmOff:idiag.layerStates.wasmOff,
+    wasmFrozen:idiag.layerStates.wasmFrozen,
+    dxfOff:idiag.layerStates.dxfOff,
+    dxfFrozen:idiag.layerStates.dxfFrozen};
   levels=defaultLevels(); activeLevelId=1; levelSeq=2; cutRel=1000;
   ensureLevels(); refreshLevelBar();
   var firstVisible=layers.filter(function(l){ return l.visible; })[0];
@@ -22823,13 +23273,13 @@ function importDXF(txt,opts){
   if(frame.mode==="saved"&&frame.far)
     msg+=" · Desenul conține geometrie la mare distanță (planșe "+
          "suprapuse pe coordonate topo). Am încadrat pe vederea "+
-         "salvată din fișier; Zoom tot arată tot, nimic nu e ascuns";
+         "salvată din fișier; Zoom tot încadrează straturile vizibile";
   else if(frame.mode==="core")
     msg+=" · Desenul conține geometrie la mare distanță (planșe "+
          "suprapuse pe coordonate topo). Am încadrat pe miezul "+
-         "desenului; Zoom tot arată tot, nimic nu e ascuns";
+         "desenului; Zoom tot încadrează straturile vizibile";
   else if(frame.mode==="saved"&&frame.differs)
-    msg+=" · încadrat pe vederea salvată din fișier (Zoom tot arată tot)";
+    msg+=" · încadrat pe vederea salvată din fișier";
   if(idiag.shxMissing.length)
     msg+=" · Font SHX lipsă: "+idiag.shxMissing.join(", ")+
          " — textul folosește fontul implicit, simbolurile din "+
@@ -22842,7 +23292,12 @@ function importDXF(txt,opts){
       " · stări salvate "+ls.savedStates+
       (ls.savedStates?" (în Straturi, cu Aplică)":"")+
       " · viewport-uri cu înghețate "+ls.viewports;
-    if(ls.table>20&&ls.off===0&&ls.frozen===0)
+    if(ls.wasmLayers)
+      msg+=" · Straturi citite direct din DWG (WASM): off "+
+        ls.wasmOff+" · frozen "+ls.wasmFrozen+" din "+
+        ls.wasmLayers+" (DXF intermediar: off "+ls.dxfOff+
+        " · frozen "+ls.dxfFrozen+")";
+    else if(ls.table>20&&ls.off===0&&ls.frozen===0)
       msg+=" · Tabelul nu poartă off/frozen — conversia le-a "+
         "putut pierde (LibreDWG la DWG; ezdwg le păstrează)";
   }
@@ -22950,10 +23405,20 @@ function textWidthMm(str,sizeMm,fontKey){
   return w/1000*sizeMm*(fontKey==="condensed"?0.75:1);
 }
 function printEntitiesFor(zone){
-  if(zone==="selection") return selectedEntities();
+  /* Defpoints și straturile noPlot nu se tipăresc niciodată
+     (Defpoints rămâne vizibil pe ecran, ca în AutoCAD) */
+  function plottable(e){
+    var l=layerByName(e.layer), fs=l&&l.fileState;
+    var noPlot=l&&(typeof l.noPlot==="boolean"?l.noPlot:
+      !!(fs&&fs.noPlot));
+    return !noPlot&&!(fs&&fs.defpoints)&&
+      String(e.layer||"").toLowerCase()!=="defpoints";
+  }
+  if(zone==="selection")
+    return selectedEntities().filter(plottable);
   var visible=entities.filter(function(e){
     if(!inPlane(e)&&!isSolid(e)) return false;
-    var l=layerByName(e.layer); if(l&&!l.visible) return false;
+    if(!entLayerVisible(e)||!plottable(e)) return false;
     /* tipărirea planului: etajul activ la tăiere, fără fantoma de
        dedesubt; scara care urcă aici rămâne, ca în plan */
     if(curPlane==="top"){
@@ -27172,6 +27637,7 @@ function applyExtrude(h,base){
   targets.forEach(function(e){
     if(h===0){ delete e.extH; e.base=base||0; }
     else { e.extH=h; e.base=base||0; }
+    markEntityDirty(e);
   });
   if(h) lastExtH=h;
   return true;
@@ -27984,6 +28450,7 @@ function convertMeasureToDim(entry){
   }
   var offDist=dimLineOff();   /* rândul implicit, ca la cota manuală */
   pushUndo();
+  ensureLayerExists("Cote",0);
   var ent=stampDimDefaults({id:nid(),type:"dimension",
     p1:{x:d.p1.x,y:d.p1.y},p2:{x:d.p2.x,y:d.p2.y},
     off:{x:mid.x+nx*offDist,y:mid.y+ny*offDist},
